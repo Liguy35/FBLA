@@ -48,19 +48,27 @@ This is a student project. It is not connected to or endorsed by Delany's Public
 - Print button that prints only the receipt
 
 **Help**
-- 14 common questions. Some answers use live data, like which items are sold out right now.
-- A question box that answers questions typed in your own words (explained below)
+- 15 common questions. Some answers use live data, like which items are sold out right now.
+- A question box that answers questions typed in your own words, with buttons to act on the answer (explained below)
 
 
 ## How the Q&A Helper Works
 
-The helper doesn't use AI or the internet. It matches keywords:
+The helper doesn't use AI or the internet. It works in a few steps:
 
 1. It cleans up the question by making it lowercase, removing punctuation, and dropping plural "s" endings.
 2. It swaps in one main word for words that mean the same thing. For example, "cost," "how much," and "$" all become "price."
-3. It looks for a menu item name in the question. Small typos are allowed, so "shepards pie" still finds Shepherd's Pie.
-4. It gives each help topic a score based on how many of its keywords are in the question.
-5. It answers about the item or the best topic, using live data like prices, stock, and the cart total. If more than one item could match (like "chicken"), it asks which one you mean. If nothing matches, it says it isn't sure and suggests questions to try.
+3. It looks for menu item names in the question. Small typos are allowed, so "shepards pie" still finds Shepherd's Pie.
+4. It passes the question through a list of "answer finders," in order. Each one checks for one kind of question, and the first one that fits answers it:
+   - Irish menu words: "What's a rasher?"
+   - Sold-out and low-stock lists: "What's running low?"
+   - Price searches: "What's under $15?", "cheapest dessert", "most expensive main"
+   - Menu sections: "What desserts do you have?"
+   - One menu item: price, stock, options, or "How much for 3 fish and chips?" (with tax, stock, and budget checks)
+   - General help topics like the budget, tax, and pickup times, picked by keyword scores
+5. If nothing fits, it says it isn't sure and suggests questions to try. If more than one item could match (like "chicken"), it asks which one you mean.
+
+Answers use live data, like what's sold out right now, the cart total, and how much budget is left. Many answers have buttons like **Add to Cart** or **See on menu**, so you can act on the answer right away. The helper also remembers the last item you asked about, so you can follow up with "what options does it have?"
 
 
 ## Files
@@ -129,6 +137,12 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Q&A: "shepards pie price" (misspelled) | "Shepherd's Pie is $24.00." | Yes |
 | Q&A: "price of chicken" | Asked which of the 4 chicken dishes | Yes |
 | Q&A: "do you sell pizza" | Said it wasn't sure and suggested questions | Yes |
+| Q&A: "What's under $15?" and "cheapest appetizer" | Listed items by price from the current menu | Yes |
+| Q&A: "How much for 3 fish and chips?" with a $60 budget | $66.00, or $70.62 with tax, $10.62 over budget | Yes |
+| Q&A: "price of 6 lahinch platters" | Gave the price and warned only 4 are left | Yes |
+| Q&A: "how much is the spice bag", then "what options does it have?" | Remembered the Spice Bag and listed its proteins | Yes |
+| Q&A: "What's a rasher?" and "what is fish and chips" | Defined the word, but described the dish for the second one | Yes |
+| Q&A: Add to Cart button on a dinner item while viewing lunch | Switched to dinner and opened the item | Yes |
 | Enter key adds to cart, Escape closes the options window | Worked | Yes |
 | Phone-sized screen | Every page fit without scrolling sideways | Yes |
 
@@ -137,6 +151,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 - The "Added to cart" message crashed because the item was cleared before the message used it.
 - The Q&A helper matched "fish and chips" to the Pork Chop and "budget work" to the Pork Chop, because typo matching was too loose. Now a word that is already on the menu has to match exactly.
 - The Q&A helper couldn't decide between Shepherd's Pie and the kids Mini Shepherd's Pie.
+- "What does butty mean" was answered with a price, because the helper turned "does" into "doe" and stopped ignoring it.
 - A name longer than 40 characters could be pasted in, and the order still went through.
 - Normal ways of typing money, like `1,000` and `$ 50`, were rejected as budgets.
 - A hidden pop-up message was peeking out at the bottom of the page.
@@ -157,6 +172,7 @@ None. Everything is written in plain HTML, CSS, and JavaScript without templates
 ## Credits and Sources
 
 - Menu items, descriptions, and prices: Delany's Public House printed Lunch, Dinner, and Kids menus. We fixed two spelling errors from the printed menu ("Rueben" to "Reuben" and "onionraita" to "onion, raita").
+- Irish word explanations in the Q&A helper: rewritten in our own words from "The Craictionary" glossary on Delany's printed menu
 - Address, phone number, kitchen hours, and website colors: Delany's Public House website, https://delanyspublichouse.com/
 - Storefront photo (`images/delanys-storefront.jpg`): uploaded to Google by Delany's Public House on its Google Business Profile
 - Sales tax rates: Florida Department of Revenue, Form DR-15DSS, Discretionary Sales Surtax Information for Calendar Year 2026, https://floridarevenue.com/Forms_library/current/dr15dss_26.pdf

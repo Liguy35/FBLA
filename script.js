@@ -1238,14 +1238,22 @@ function renderReport() {
    How it works:
      1. Clean the question: lowercase, remove punctuation, drop plural "s".
      2. Swap synonyms for one main word ("cost" and "how much" -> "price").
-     3. Look for a menu item name in the question (allows small typos).
-     4. Score every help topic by how many of its keywords appear.
-     5. Answer about the item, the best topic, or suggest example questions.
-   Many answers use live data (stock, cart, budget, time), not fixed text. */
+     3. Pass the question to a list of "answer finders", in order. Each one
+        checks for one kind of question and returns an answer, or null if
+        the question isn't its kind:
+          - Irish menu words ("what's a rasher?")
+          - sold-out and low-stock lists
+          - price searches ("what's under $15?", "cheapest dessert")
+          - menu section lists ("what desserts do you have?")
+          - one menu item: price, stock, options, "how much for 3?"
+          - help topics (budget, tax, hours, ...), scored by keywords
+     4. If no finder knows the answer, say so and suggest questions.
+   Answers use live data (stock, cart, budget, time) and can include
+   buttons like "Add to Cart" so the customer can act right away. */
 
 // Words that mean the same thing are changed to one main word
 const SYNONYMS = {
-    cost: "price", much: "price", dollar: "price", expensive: "price", cheap: "price",
+    cost: "price", much: "price", dollar: "price", pricey: "price",
     sold: "available", stock: "available", left: "available", availability: "available",
     serve: "available", served: "available",
     child: "kid", children: "kid", childrens: "kid", toddler: "kid",
@@ -1259,7 +1267,12 @@ const SYNONYMS = {
     pay: "payment", card: "payment", cash: "payment",
     receipt: "summary", report: "summary", print: "summary", confirmation: "summary",
     asterisk: "star", undercooked: "star", raw: "star",
-    maximum: "limit", max: "limit", most: "limit",
+    maximum: "limit", max: "limit",
+    veggie: "vegetarian", meatless: "vegetarian", vegan: "vegetarian",
+    recommend: "popular", recommendation: "popular", best: "popular", favorite: "popular",
+    favourite: "popular", good: "popular",
+    choice: "option", side: "option", extra: "option", addon: "option", topping: "option",
+    sauce: "option", come: "option", add: "option",
     mix: "both", combine: "both", switch: "both",
     cannot: "cant", unavailable: "cant", disabled: "cant"
 };
@@ -1269,8 +1282,46 @@ const STOP_WORDS = ["the", "a", "an", "is", "are", "i", "me", "my", "do", "does"
     "of", "to", "for", "it", "in", "on", "and", "or", "what", "whats", "please",
     "with", "get", "have", "has", "there", "this", "that", "at", "be", "any", "some", "can"];
 
+// True if a cleaned word is a stop word. Stop words are cleaned the same way
+// as question words, so "does" (cleaned to "doe") is still caught.
+function isStopWord(word) {
+    return STOP_WORDS.some(stopWord => normalizeWord(stopWord) === word);
+}
+
 // Words that appear in many item names, so they don't identify one item
 const GENERIC_NAME_WORDS = ["irish", "classic", "traditional", "the"];
+
+// Words that point to a menu section
+const SECTION_WORDS = {
+    appetizer: "appetizers", starter: "appetizers", app: "appetizers", shareable: "appetizers",
+    soup: "soups-salads", salad: "soups-salads",
+    handheld: "handhelds",
+    classic: "classics",
+    main: "mains", entree: "mains",
+    dessert: "sweet-shop", sweet: "sweet-shop",
+    kid: "kids"
+};
+
+// Number words a customer might type instead of digits
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+
+// Irish menu words, explained in our own words.
+// Source: "The Craictionary" glossary on Delany's printed menu.
+const GLOSSARY = [
+    { terms: ["rasher"], text: "Rashers are Irish bacon." },
+    { terms: ["banger"], text: "Bangers are Irish sausages." },
+    { terms: ["butty"], text: "A butty is an Irish sandwich. Delany's Brennan's Chip Butty is a fries sandwich on Irish sliced bread with Irish butter.", itemId: "chip-butty" },
+    { terms: ["spice bag", "spicebag"], text: "A spice bag is an Irish takeaway favorite: crispy chicken, chips (fries), peppers, and onions tossed in a spice blend.", itemId: "spice-bag" },
+    { terms: ["crisp"], text: "In Ireland, crisps are what Americans call potato chips." },
+    { terms: ["chip"], text: "In Ireland, chips are fries. (Potato chips are called crisps.)" },
+    { terms: ["tayto"], text: "Tayto is a well-known Irish brand of crisps (potato chips). It's one of the side choices for the lunch handhelds." },
+    { terms: ["boxty"], text: "A boxty is an Irish potato cake. Delany's serves a Smoked Salmon Boxty with sour cream, chives, and caviar.", itemId: "salmon-boxty" },
+    { terms: ["squash"], text: "Irish squash is a fruit drink made from syrup mixed with water. Every kids meal comes with a free glass, blackcurrant or orange." }
+];
+
+// The last menu items the helper talked about, so follow-up questions
+// like "what options does it have?" know what "it" means
+let lastHelpItems = [];
 
 // Help topics. Each has keywords to match and an answer function.
 // "weak" keywords are very common words, so they count for half a point.
@@ -1281,7 +1332,8 @@ const HELP_TOPICS = [
         keywords: ["start", "place", "buy", "ordering", "step"],
         weak: ["how", "order"],
         answer: () => "Open the Menu, choose Lunch or Dinner, and press Add to Cart on any item. " +
-            "Pick your options and quantity, then go to your Cart. Enter your name and a pickup time and press Place Order."
+            "Pick your options and quantity, then go to your Cart. Enter your name and a pickup time and press Place Order.",
+        actions: () => [{ label: "Open the Menu", page: "menu" }]
     },
     {
         id: "unavailable", faq: "Why can't I order some items?",
@@ -1306,7 +1358,8 @@ const HELP_TOPICS = [
                 : reason === "Sold out" ? "It's sold out for today." : "It isn't being served right now.";
             return `The Sunday Roast dinner (${formatMoney(roast.price.dinner)}) is served Sundays from 4:00 PM until sold out. ${status} ` +
                 `There is also a Sunday Roast sandwich on the lunch menu (${formatMoney(findItemById("sunday-roast-sandwich").price.lunch)}) every day.`;
-        }
+        },
+        actions: () => [{ label: "See the Sunday Roast", section: "sunday-roast", meal: "dinner" }]
     },
     {
         id: "hours", faq: "What are the kitchen hours?",
@@ -1333,7 +1386,8 @@ const HELP_TOPICS = [
                     : ` Right now you have ${formatMoney(roundMoney(budget - total))} left of your ${formatMoney(budget)} budget.`;
             }
             return text;
-        }
+        },
+        actions: () => [{ label: "Go to Cart", page: "cart" }]
     },
     {
         id: "tax", faq: "How much is sales tax?",
@@ -1351,13 +1405,15 @@ const HELP_TOPICS = [
             const count = cart.reduce((sum, line) => sum + line.quantity, 0);
             return `You have ${count} item${count === 1 ? "" : "s"} in your cart. ` +
                 `Subtotal ${formatMoney(totals.subtotal)} + tax ${formatMoney(totals.tax)} = ${formatMoney(totals.total)}.`;
-        }
+        },
+        actions: () => [{ label: "Go to Cart", page: "cart" }]
     },
     {
         id: "kids", faq: "Who can order from the kids menu?",
         keywords: ["kid", "age", "squash", "young", "old"],
         answer: () => `Kids meals are ${formatMoney(12)} for ages ${KIDS_MAX_AGE} and under, and each one comes with a free glass of Irish squash (blackcurrant or orange). ` +
-            "You'll be asked to confirm the age when you add one."
+            "You'll be asked to confirm the age when you add one.",
+        actions: () => [{ label: "See the Kids Menu", section: "kids", meal: currentMeal }]
     },
     {
         id: "lunch-dinner", faq: "Can I order lunch and dinner items together?",
@@ -1368,7 +1424,8 @@ const HELP_TOPICS = [
     {
         id: "change", faq: "How do I change or remove an item?",
         keywords: ["change", "wrong", "mistake", "fewer", "more"],
-        answer: () => "On the Cart page, use the − and + buttons or type a new quantity. Press Remove to take an item out."
+        answer: () => "On the Cart page, use the − and + buttons or type a new quantity. Press Remove to take an item out.",
+        actions: () => [{ label: "Go to Cart", page: "cart" }]
     },
     {
         id: "limit", faq: null,
@@ -1386,6 +1443,36 @@ const HELP_TOPICS = [
                 text += ` Your latest order is #${last.number} for ${last.name}, ready at ${formatClock(last.pickupMinutes)}.`;
             }
             return text;
+        },
+        actions: () => orders.length > 0 ? [{ label: "View Order Summary", page: "summary" }] : []
+    },
+    {
+        id: "vegetarian", faq: "Are there vegetarian options?",
+        keywords: ["vegetarian", "meat", "plant"],
+        answer: () => {
+            // Built from the menu data: items with "veggie" in the name or a "Vegetarian" option
+            const picks = MENU_ITEMS.filter(item =>
+                /veggie/i.test(item.name) ||
+                (item.choices || []).some(group => group.options.some(option => /vegetarian/i.test(option.name)))
+            );
+            const names = picks.map(item => {
+                const hasVegOption = (item.choices || []).some(group => group.options.some(option => /vegetarian/i.test(option.name)));
+                return hasVegOption ? `${item.name} (choose the vegetarian filling)` : item.name;
+            });
+            return `The menu marks these as vegetarian: ${names.join(" and ")}. ` +
+                "For other dishes, please call Delany's at (941) 222-1100 to ask.";
+        }
+    },
+    {
+        id: "popular", faq: null,
+        keywords: ["popular", "seller", "selling", "try"],
+        answer: () => {
+            const lines = getReportLines("all");
+            if (lines.length === 0) {
+                return "No orders have been placed yet today, so there's no top seller yet. Try asking what's in a menu section, like \"what desserts do you have?\"";
+            }
+            const top = sortReportLines(lines, "quantity")[0];
+            return `Today's top seller is ${top.name} (${top.quantity} ordered so far).`;
         }
     },
     {
@@ -1395,7 +1482,7 @@ const HELP_TOPICS = [
     },
     {
         id: "allergy", faq: "Does the menu list allergens?",
-        keywords: ["allergy", "allergic", "vegan", "ingredient"],
+        keywords: ["allergy", "allergic", "ingredient"],
         answer: () => "The menu doesn't list allergen information. Please call Delany's at (941) 222-1100 before ordering if you have a food allergy."
     },
     {
@@ -1410,12 +1497,14 @@ const HELP_TOPICS = [
     }
 ];
 
-// Example questions shown when the helper doesn't understand
+// Example questions shown under the question box
 const EXAMPLE_QUESTIONS = [
-    "How much is the fish and chips?",
+    "What desserts do you have?",
+    "What's under $15?",
+    "How much for 3 fish and chips?",
     "Is the salmon boxty available?",
-    "When is the Sunday Roast?",
-    "What's my total?"
+    "What sides come with the Reuben?",
+    "What's a rasher?"
 ];
 
 // Describes the earliest pickup time today
@@ -1496,7 +1585,7 @@ function getItemWords(item) {
         .replace(/[’']/g, "")
         .split(/[^A-Za-z]+/)
         .map(normalizeWord)
-        .filter(word => word.length > 2 && !GENERIC_NAME_WORDS.includes(word) && !STOP_WORDS.includes(word));
+        .filter(word => word.length > 2 && !GENERIC_NAME_WORDS.includes(word) && !isStopWord(word));
 }
 
 // Every word used in any item name (used to decide when to allow typos)
@@ -1589,11 +1678,70 @@ function findBestTopic(words) {
     return { topic: bestTopic, score: bestScore };
 }
 
+// Finds a number in the question, like "3" or "three". Numbers right after
+// a "$" are prices, not quantities, so they are skipped. Returns null if none.
+function findQuantity(question) {
+    const digitMatch = question.match(/(^|[^$\d.])(\d{1,3})(?![\d.])/);
+    if (digitMatch) {
+        return Number(digitMatch[2]);
+    }
+    for (const word of question.toLowerCase().split(/[^a-z]+/)) {
+        if (NUMBER_WORDS[word]) {
+            return NUMBER_WORDS[word];
+        }
+    }
+    return null;
+}
+
+// Finds a dollar amount in the question, like "$15" or "15 dollars". Returns null if none.
+function findDollarAmount(question) {
+    const match = question.match(/\$\s*(\d+(?:\.\d{1,2})?)/) ||
+                  question.match(/(\d+(?:\.\d{1,2})?)\s*(?:dollars|bucks)/i) ||
+                  question.match(/(?:under|below|less than|cheaper than|up to)\s+(\d+(?:\.\d{1,2})?)/i);
+    return match ? Number(match[1]) : null;
+}
+
+// The menu section mentioned in the question, or null
+function findSectionInQuestion(words) {
+    for (const word of words) {
+        if (SECTION_WORDS[word]) {
+            return MENU_SECTIONS.find(section => section.id === SECTION_WORDS[word]);
+        }
+    }
+    return null;
+}
+
+// The meal to use for a section: the current one if the section is on it,
+// otherwise the meal where the section appears (e.g. LWR Mains -> dinner)
+function getMealForSection(section) {
+    return section[currentMeal] ? currentMeal : (section.lunch ? "lunch" : "dinner");
+}
+
+// Short text for an item in a list, e.g. "Jambon $12.00" or "Smoked Salmon Boxty $16.00 (sold out)"
+function describeItemInList(item, meal) {
+    const reason = getUnavailableReason(item);
+    const note = reason ? ` (${reason.toLowerCase()})` : (item.stock <= LOW_STOCK_LIMIT ? ` (only ${item.stock} left)` : "");
+    return `${getItemLabel(item)} ${formatMoney(item.price[meal])}${note}`;
+}
+
+// Buttons for an item answer: add it to the cart, or see it on the menu
+function getItemActions(item) {
+    const meal = isServedAt(item, currentMeal) ? currentMeal : Object.keys(item.price)[0];
+    const actions = [];
+    if (!getUnavailableReason(item)) {
+        actions.push({ label: "Add to Cart", addItem: item.id });
+    }
+    actions.push({ label: "See on menu", section: item.section, meal: meal });
+    return actions;
+}
+
 // Builds an answer about one menu item, using live data
-function answerAboutItem(item, words) {
+function answerAboutItem(item, words, question) {
     const label = getItemLabel(item);
     const wantsPrice = words.includes("price");
     const wantsAvailability = words.includes("available") || words.includes("cant");
+    const wantsOptions = words.includes("option");
+    const quantity = findQuantity(question);
 
     // Prices for each meal the item is served at
     const prices = Object.keys(item.price)
@@ -1617,22 +1765,83 @@ function answerAboutItem(item, words) {
         availabilityText = `Yes, ${label} is ${stockText} (${meals} menu).`;
     }
 
+    // Question 1: "what options / sides come with ...?"
+    if (wantsOptions) {
+        return describeItemOptions(item, label);
+    }
+
+    // Question 2: "how much for 3 ...?" -> price times quantity, with tax
+    if (quantity !== null && quantity > 1 && (wantsPrice || words.length <= 3)) {
+        return describeQuantityPrice(item, label, quantity, reason);
+    }
+
+    // Question 3: price only, availability only, or both plus the description
+    let text;
     if (wantsPrice && !wantsAvailability) {
-        return priceText + (hasOptions(item) ? " Some options cost extra." : "");
+        text = priceText + (hasOptions(item) ? " Some options cost extra." : "");
+    } else if (wantsAvailability && !wantsPrice) {
+        text = availabilityText;
+    } else {
+        const description = item.kidsOnly ? "" : " " + item.description + ".";
+        text = `${priceText} ${availabilityText}${description}`;
     }
-    if (wantsAvailability && !wantsPrice) {
-        return availabilityText;
+    return text + describeBudgetFit(Object.values(item.price)[0], reason);
+}
+
+// Lists an item's choices and add-ons
+function describeItemOptions(item, label) {
+    if (!hasOptions(item)) {
+        return `${label} doesn't have any options to choose. It comes as described: ${item.description}.`;
     }
-    // Kids meals already show their food in the label
-    const description = item.kidsOnly ? "" : " " + item.description + ".";
-    return `${priceText} ${availabilityText}${description}`;
+    const parts = [];
+    for (const group of item.choices || []) {
+        const options = group.options.map(option =>
+            option.extra > 0 ? `${option.name} (+${formatMoney(option.extra)})` : option.name);
+        const pickText = group.required ? "pick one" : "optional";
+        parts.push(`${group.label} (${pickText}): ${options.join(", ")}`);
+    }
+    if (item.addOns) {
+        const addOns = item.addOns.map(addOn => `${addOn.name} (+${formatMoney(addOn.price)})`);
+        parts.push(`Add-ons: ${addOns.join(", ")}`);
+    }
+    return `${label} options. ${parts.join(". ")}.`;
+}
+
+// "How much for 3?": price times quantity, plus tax, checked against stock and budget
+function describeQuantityPrice(item, label, quantity, reason) {
+    const meal = isServedAt(item, currentMeal) ? currentMeal : Object.keys(item.price)[0];
+    const subtotal = roundMoney(item.price[meal] * quantity);
+    const withTax = roundMoney(subtotal + roundMoney(subtotal * TAX_RATE));
+    let text = `${quantity} × ${label} is ${formatMoney(subtotal)}, or ${formatMoney(withTax)} with tax (${meal} price, before options).`;
+
+    if (reason) {
+        text += ` Right now it can't be ordered (${reason.toLowerCase()}).`;
+    } else if (quantity > item.stock) {
+        text += ` But only ${item.stock} are left today.`;
+    } else if (quantity > MAX_PER_ITEM) {
+        text += ` Online orders are limited to ${MAX_PER_ITEM} of one item.`;
+    }
+    return text + describeBudgetFit(withTax, reason, true);
+}
+
+// If the customer set a budget, says whether an amount fits what's left.
+// includesTax = true when the amount already has tax added.
+function describeBudgetFit(amount, reason, includesTax = false) {
+    if (budget === null || reason) {
+        return "";
+    }
+    const cost = includesTax ? amount : roundMoney(amount * (1 + TAX_RATE));
+    const left = roundMoney(budget - calculateTotals().total);
+    return cost <= left
+        ? ` That fits your budget (${formatMoney(left)} left).`
+        : ` That would put you ${formatMoney(roundMoney(cost - left))} over your budget.`;
 }
 
 // Some items have the same name at lunch and dinner. If they are the same
 // dish (same description), they are answered as one item with both prices.
 // If they are different dishes (like the Sunday Roast sandwich and the
 // Sunday Roast dinner), each one gets its own answer.
-function answerAboutSameNameItems(items, words) {
+function answerAboutSameNameItems(items, words, question) {
     const answers = [];
     const handled = [];
     const differentDishes = new Set(items.map(item => item.description)).size > 1;
@@ -1649,44 +1858,235 @@ function answerAboutSameNameItems(items, words) {
             combined.stock = Math.max(combined.stock, dish.stock);
         }
         // Different dishes get a full answer each, so the customer can tell them apart
-        answers.push(answerAboutItem(combined, differentDishes ? [] : words));
+        answers.push(answerAboutItem(combined, differentDishes ? [] : words, question));
     }
     return answers.join(" ");
 }
 
-// The main Q&A function: takes a question, returns an answer
+
+/* ----- Answer finders: each returns { text, actions } or null ----- */
+
+// "What's a rasher?" -> explains Irish menu words
+function tryGlossary(words, question) {
+    const asksMeaning = /\b(what|mean|meaning|define)\b/i.test(question);
+    const wantsItemInfo = words.includes("price") || words.includes("available") || words.includes("option");
+    if (!asksMeaning || wantsItemInfo) {
+        return null;
+    }
+    const joined = " " + words.join(" ") + " ";
+    const meaningWords = ["mean", "meaning", "define", "word", "irish", "term"];
+    for (const entry of GLOSSARY) {
+        const term = entry.terms.find(t => joined.includes(" " + t + " "));
+        if (!term) {
+            continue;
+        }
+        // Only when the question is just about the word ("what's a rasher?"),
+        // not a dish that contains it ("what is fish and chips?")
+        const termWords = term.split(" ");
+        const otherWords = words.filter(word => !termWords.includes(word) && !meaningWords.includes(word));
+        if (otherWords.length === 0) {
+            const actions = entry.itemId ? getItemActions(findItemById(entry.itemId)) : [];
+            return { text: entry.text, actions: actions };
+        }
+    }
+    return null;
+}
+
+// "What's sold out?" / "What's running low?" -> live stock lists
+function tryStockList(question, foundItems) {
+    if (foundItems.length > 0) {
+        return null;   // "is the boxty sold out?" is about one item
+    }
+    const lower = question.toLowerCase();
+    if (/sold out|out of stock|run out|ran out/.test(lower)) {
+        const soldOut = [...new Set(MENU_ITEMS.filter(item => item.stock <= 0).map(getItemLabel))];
+        return {
+            text: soldOut.length > 0
+                ? "Sold out right now: " + soldOut.join(", ") + "."
+                : "Nothing is sold out right now."
+        };
+    }
+    if (/running low|low stock|almost (gone|out)|few left|selling out/.test(lower)) {
+        const low = MENU_ITEMS.filter(item => item.stock > 0 && item.stock <= LOW_STOCK_LIMIT);
+        const names = [...new Set(low.map(item => `${getItemLabel(item)} (${item.stock} left)`))];
+        return {
+            text: names.length > 0
+                ? "Running low: " + names.join(", ") + ". Order soon if you want one!"
+                : "Nothing is running low right now."
+        };
+    }
+    return null;
+}
+
+// "What's under $15?", "cheapest dessert", "most expensive main"
+function tryPriceSearch(words, question) {
+    const lower = question.toLowerCase();
+    const wantsCheapest = /cheapest|lowest price|least expensive|cheap/.test(lower);
+    const wantsPriciest = /most expensive|priciest|highest price/.test(lower) && !wantsCheapest;
+    // "under $15" is a price search, but "kids under 12" is not, so a money word is needed
+    const mentionsMoney = /\$|dollar|buck|price|cost|cheaper|spend/.test(lower);
+    const maxPrice = /under|below|less than|cheaper than|up to|or less/.test(lower) && mentionsMoney
+        ? findDollarAmount(question) : null;
+
+    if (!wantsCheapest && !wantsPriciest && maxPrice === null) {
+        return null;
+    }
+
+    // Search one section if the question names one, otherwise the whole current menu
+    const section = findSectionInQuestion(words);
+    const meal = section ? getMealForSection(section) : currentMeal;
+    let items = MENU_ITEMS.filter(item =>
+        isServedAt(item, meal) && (!section || item.section === section.id) && !getUnavailableReason(item));
+    const where = section ? `${section[meal]} (${meal})` : `the ${meal} menu`;
+
+    if (maxPrice !== null) {
+        items = items.filter(item => item.price[meal] <= maxPrice)
+                     .sort((a, b) => b.price[meal] - a.price[meal]);
+        if (items.length === 0) {
+            return { text: `Nothing on ${where} is ${formatMoney(maxPrice)} or less right now.` };
+        }
+        const shown = items.slice(0, 8).map(item => describeItemInList(item, meal));
+        const more = items.length > 8 ? ` and ${items.length - 8} more` : "";
+        return {
+            text: `On ${where}, ${items.length} item${items.length === 1 ? " is" : "s are"} ${formatMoney(maxPrice)} or less: ${shown.join(", ")}${more}.`,
+            actions: [{ label: "Open the Menu", section: section ? section.id : null, meal: meal }]
+        };
+    }
+
+    items.sort((a, b) => wantsCheapest ? a.price[meal] - b.price[meal] : b.price[meal] - a.price[meal]);
+    const top = items.slice(0, 3).map(item => describeItemInList(item, meal));
+    const kind = wantsCheapest ? "lowest-priced" : "highest-priced";
+    return {
+        text: `The ${kind} items on ${where}: ${top.join(", ")}.`,
+        actions: getItemActions(items[0]).slice(0, 1).concat([{ label: "See on menu", section: items[0].section, meal: meal }])
+    };
+}
+
+// "What desserts do you have?" -> lists a menu section
+function trySectionList(words, bestTopic) {
+    const section = findSectionInQuestion(words);
+    if (!section || bestTopic.score > 1) {
+        return null;   // e.g. "how old for the kids menu" is a kids-rules question
+    }
+    // If the question still names an item without the section word, it's about
+    // that item ("kids mac and cheese"), not the whole section ("kids menu")
+    const otherWords = words.filter(word => !SECTION_WORDS[word]);
+    if (findItemsInQuestion(otherWords).items.length > 0) {
+        return null;
+    }
+    const meal = getMealForSection(section);
+    const items = MENU_ITEMS.filter(item => item.section === section.id && isServedAt(item, meal));
+    let text = `${section[meal]} (${meal} menu): ${items.map(item => describeItemInList(item, meal)).join(", ")}.`;
+    if (section.note) {
+        text += " " + section.note + ".";
+    }
+    return { text: text, actions: [{ label: `See ${section[meal]}`, section: section.id, meal: meal }] };
+}
+
+// Questions about one menu item: price, stock, options, "how much for 3?"
+function tryItemAnswer(words, question, foundItems, bestTopic) {
+    let items = foundItems.items;
+
+    // Follow-up questions: "what options does it have?" uses the last item asked about
+    const isFollowUp = /\b(it|its|that|they|them|those|this one)\b/i.test(question);
+    if (items.length === 0 && isFollowUp && lastHelpItems.length > 0) {
+        items = lastHelpItems;
+    }
+    if (items.length === 0) {
+        return null;
+    }
+
+    // If the item was only found through a typo, a matching topic wins instead
+    const asksAboutItem = words.includes("price") || words.includes("available") || words.includes("option");
+    const isItemQuestion = asksAboutItem || bestTopic.score === 0 ||
+        (foundItems.exact && bestTopic.score <= 1) || items === lastHelpItems;
+    if (!isItemQuestion) {
+        return null;
+    }
+
+    const names = [...new Set(items.map(getItemLabel))];
+    if (names.length === 1) {
+        lastHelpItems = items;
+        const servedNow = items.find(item => isServedAt(item, currentMeal)) || items[0];
+        return { text: answerAboutSameNameItems(items, words, question), actions: getItemActions(servedNow) };
+    }
+
+    // Several items match: if a help topic also matches, let the topic answer
+    // ("what comes with the kids meals"); otherwise ask which item they mean
+    if (names.length <= 5 && !bestTopic.topic) {
+        return { text: "Did you mean " + names.join(", ") + "? Please ask again with the full name." };
+    }
+    return null;
+}
+
+// General help topics (budget, tax, hours, ...), scored by keywords
+function tryTopic(bestTopic) {
+    if (!bestTopic.topic) {
+        return null;
+    }
+    const topic = bestTopic.topic;
+    return { text: topic.answer(), actions: topic.actions ? topic.actions() : [] };
+}
+
+// The main Q&A function: takes a question, returns { text, actions, suggest }
 function answerQuestion(question) {
-    const words = getQuestionWords(question).filter(word => !STOP_WORDS.includes(word));
-    const found = findItemsInQuestion(words);
-    const items = found.items;
-    const best = findBestTopic(words);
+    const words = getQuestionWords(question).filter(word => !isStopWord(word));
+    const foundItems = findItemsInQuestion(words);
+    const bestTopic = findBestTopic(words);
 
-    // Item questions ("how much is...", "is ... available") are answered with live data.
-    // If the item was only found through a typo, a matching topic wins instead.
-    const asksAboutItem = words.includes("price") || words.includes("available");
-    const isItemQuestion = items.length > 0 &&
-        (asksAboutItem || best.score === 0 || (found.exact && best.score <= 1));
+    // Try each kind of answer, in order. The first one that fits wins.
+    const answer =
+        tryGlossary(words, question) ||
+        tryStockList(question, foundItems.items) ||
+        tryPriceSearch(words, question) ||
+        trySectionList(words, bestTopic) ||
+        tryItemAnswer(words, question, foundItems, bestTopic) ||
+        tryTopic(bestTopic);
 
-    if (isItemQuestion) {
-        const names = [...new Set(items.map(getItemLabel))];
-        if (names.length === 1) {
-            return { text: answerAboutSameNameItems(items, words) };
-        }
-        // Several items match: if a help topic also matches, answer the topic
-        // ("what comes with the kids meals"); otherwise ask which item they mean
-        if (names.length <= 5 && !best.topic) {
-            return { text: "Did you mean " + names.join(", ") + "? Please ask again with the full name." };
-        }
+    if (answer) {
+        return answer;
     }
-
-    if (best.topic) {
-        return { text: best.topic.answer() };
-    }
-
     return {
         text: "Sorry, I'm not sure how to answer that. Try asking about prices, what's available, pickup times, your budget, or how to order. You can also call Delany's at (941) 222-1100.",
         suggest: true
     };
+}
+
+// Builds the buttons under an answer
+function buildActionButtons(actions) {
+    if (!actions || actions.length === 0) {
+        return "";
+    }
+    let html = `<div class="answer-actions">`;
+    for (const action of actions) {
+        if (action.addItem) {
+            html += `<button type="button" class="btn btn-primary btn-small" data-help-add="${action.addItem}">${escapeHtml(action.label)}</button>`;
+        } else if (action.page) {
+            html += `<button type="button" class="btn btn-secondary btn-small" data-page="${action.page}">${escapeHtml(action.label)}</button>`;
+        } else {
+            html += `<button type="button" class="btn btn-secondary btn-small" data-help-section="${action.section || ""}"
+                     data-help-meal="${action.meal}">${escapeHtml(action.label)}</button>`;
+        }
+    }
+    return html + `</div>`;
+}
+
+// "Add to Cart" from a help answer: switch to a menu that serves the item, then open its options
+function addItemFromHelp(itemId) {
+    const item = findItemById(itemId);
+    if (!isServedAt(item, currentMeal)) {
+        switchMeal(Object.keys(item.price)[0]);
+    }
+    openItemDialog(itemId);
+}
+
+// "See on menu" from a help answer: open the menu at the right section
+function showSectionFromHelp(sectionId, meal) {
+    showPage("menu");
+    switchMeal(meal);
+    if (sectionId) {
+        jumpToSection(sectionId);
+    }
 }
 
 // Runs when the customer presses Ask
@@ -1710,16 +2110,22 @@ function askQuestion(question) {
     const result = answerQuestion(trimmed);
     let html = `<div class="answer-bubble">
         <p class="answer-question">You asked: “${escapeHtml(trimmed)}”</p>
-        <p>${escapeHtml(result.text)}</p>`;
+        <p>${escapeHtml(result.text)}</p>
+        ${buildActionButtons(result.actions)}`;
     if (result.suggest) {
-        html += `<div class="suggestions">`;
-        for (const example of EXAMPLE_QUESTIONS) {
-            html += `<button type="button" class="chip" data-example-question="${escapeHtml(example)}">${escapeHtml(example)}</button>`;
-        }
-        html += `</div>`;
+        html += buildExampleChips();
     }
     html += `</div>`;
     answerElement.innerHTML = html;
+}
+
+// Clickable example questions
+function buildExampleChips() {
+    let html = `<div class="suggestions">`;
+    for (const example of EXAMPLE_QUESTIONS) {
+        html += `<button type="button" class="chip" data-example-question="${escapeHtml(example)}">${escapeHtml(example)}</button>`;
+    }
+    return html + `</div>`;
 }
 
 // Draws the Common Questions list. Answers are rebuilt each time,
@@ -1866,6 +2272,18 @@ document.addEventListener("click", event => {
     if (example) {
         document.getElementById("help-question").value = example.dataset.exampleQuestion;
         askQuestion(example.dataset.exampleQuestion);
+        return;
+    }
+
+    // Buttons inside help answers
+    const addButton = event.target.closest("[data-help-add]");
+    if (addButton) {
+        addItemFromHelp(addButton.dataset.helpAdd);
+        return;
+    }
+    const sectionButton = event.target.closest("[data-help-section]");
+    if (sectionButton) {
+        showSectionFromHelp(sectionButton.dataset.helpSection, sectionButton.dataset.helpMeal);
     }
 });
 
@@ -1875,6 +2293,7 @@ switchMeal(currentMeal);
 renderCart();
 renderReport();
 renderFaq();
+document.getElementById("help-examples").innerHTML = buildExampleChips();
 updatePickupHint();
 
 // Keep the earliest pickup time up to date every minute
