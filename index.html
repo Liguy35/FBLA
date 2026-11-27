@@ -117,6 +117,19 @@
                 </div>
             </div>
 
+            <!-- Budget strip: same budget as the Cart page -->
+            <div class="budget-strip">
+                <label class="budget-strip-field" for="menu-budget-input">
+                    <span>Budget</span>
+                    <input type="text" id="menu-budget-input" placeholder="e.g. 50" inputmode="decimal">
+                </label>
+                <span class="hint" id="menu-budget-status">Set a budget to see which items fit.</span>
+                <label class="option fits-only" id="fits-only-label" hidden>
+                    <input type="checkbox" id="fits-only"> Only show items that fit
+                </label>
+                <p class="error-message" id="menu-budget-error" hidden></p>
+            </div>
+
             <!-- Section shortcuts (filled in by script.js) -->
             <div class="section-tabs" id="section-tabs"></div>
 
@@ -246,6 +259,7 @@
     <dialog class="item-dialog" id="item-dialog" aria-labelledby="dialog-title">
         <div id="dialog-body"></div>
         <p class="error-message" id="dialog-error" hidden></p>
+        <p class="dialog-budget-note" id="dialog-budget-note"></p>
         <div class="dialog-footer">
             <span class="dialog-total" id="dialog-total"></span>
             <div class="dialog-buttons">

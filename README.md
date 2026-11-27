@@ -24,7 +24,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 | Unavailable items | Sold-out labels, and the Sunday Roast is locked outside Sundays after 4 PM |
 | Inventory limits | Stock counts that go down with each order and back up when an order is cancelled |
 | Invalid entries | Checks on every input, listed in the Testing section |
-| Budget constraints | Budget bar, over-budget warnings, and orders over budget are blocked |
+| Budget constraints | "Over budget" labels on menu items, an "Only show items that fit" filter, a budget bar, warnings, and orders over budget are blocked |
 
 **How it helps customers:** they can see the whole menu and prices any time, know what's sold out before ordering, stay within a budget, and pick a pickup time.
 
@@ -35,7 +35,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 
 1. Download or clone this repository and open `index.html` in a web browser (Chrome, Edge, Safari, or Firefox). Nothing needs to be installed.
 2. On the Home page, press **Start Your Order**.
-3. On the Menu page, choose **Lunch** or **Dinner** at the top. Use the section buttons to jump to appetizers, desserts, the kids menu, and so on.
+3. On the Menu page, choose **Lunch** or **Dinner** at the top. Use the section buttons to jump to appetizers, desserts, the kids menu, and so on. If you type a budget, items you can't afford are labeled "Over budget," and you can check **Only show items that fit** to hide them.
 4. Press **Add to Cart** on an item. A window opens where you pick any required options (like the protein for the Spice Bag), add-ons, and how many you want. The price updates as you choose.
 5. Open the **Cart** to change quantities or remove items. You can type a budget, and a bar shows how much of it you've used.
 6. Enter a name and a pickup time for today, then press **Place Order**.
@@ -57,7 +57,9 @@ The topic asks for a digital ordering system for a local business that lets cust
 - Kids meals ask you to confirm the child is 12 or under
 - One order can be lunch or dinner, not both, since some prices are different
 - Florida sales tax of 7% (6% state plus Manatee County's 1%)
-- Optional budget that warns you when you go over and won't let you place an order that's over it
+- Optional budget, on the Menu or Cart page, that warns you when you go over and won't let you place an order that's over it
+- With a budget set, each menu item shows if it's over budget (counting tax and what's already in the cart), and the menu can show only items that fit
+- The options window says whether your choice fits the budget as you change options and quantity
 - Pickup times have to be during kitchen hours (11:00 AM to 11:00 PM) and at least 20 minutes from now
 - Placing an order takes those items out of stock
 
@@ -84,6 +86,7 @@ The helper doesn't use AI or the internet. It works in a few steps:
 4. It passes the question through a list of "answer finders," in order. Each one checks for one kind of question, and the first one that fits answers it:
    - Irish menu words: "What's a rasher?"
    - Sold-out and low-stock lists: "What's running low?"
+   - Budget questions: "What can I afford?", "What can I get for $20?"
    - Price searches: "What's under $15?", "cheapest dessert", "most expensive main"
    - Menu sections: "What desserts do you have?"
    - One menu item: price, stock, options, or "How much for 3 fish and chips?" (with tax, stock, and budget checks)
@@ -171,6 +174,12 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Order all 4 Lahinch Platters, then cancel that order | Went from "Sold out" back to "Only 4 left" | Yes |
 | Staff view with one cancelled order | Left the cancelled order out of sales and said "1 cancelled (not counted)" | Yes |
 | Spelling check of every word on the site | No spelling errors | Yes |
+| $20 budget: Shrimp Cocktail ($19, $20.33 with tax) | Labeled "Over budget by $0.33" | Yes |
+| $20 budget, add Jambon ($12.84 with tax) | Menu shows $7.16 left, and Fries change to "Over budget by $3.54" | Yes |
+| "Only show items that fit" with a $20 budget | Shows 27 of 36 lunch items, hiding sold-out and over-budget ones | Yes |
+| Budget typed on the Menu page | Same budget shows on the Cart page, and the other way around | Yes |
+| Options window: 2 Spring Rolls with $20 left | "This would put you $5.68 over your budget." | Yes |
+| Q&A: "what can I get for $15?" | Lists items that cost $15 or less after tax | Yes |
 
 ### Bugs we found and fixed
 
@@ -181,6 +190,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 - A name longer than 40 characters could be pasted in, and the order still went through.
 - Normal ways of typing money, like `1,000` and `$ 50`, were rejected as budgets.
 - A hidden pop-up message was peeking out at the bottom of the page.
+- The "Only show items that fit" checkbox showed even with no budget set, because a layout style overrode "hidden." Now hidden items always stay hidden.
 
 ### Known limitations
 

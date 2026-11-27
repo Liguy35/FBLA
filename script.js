@@ -68,6 +68,9 @@ let nextLineId = 1;
 // The customer's budget in dollars, or null if they didn't set one
 let budget = null;
 
+// True when "Only show items that fit my budget" is checked on the Menu page
+let showOnlyAffordable = false;
+
 // Every order placed today. Each order is an object like:
 //   { number: 1001, name: "Ozan", meal: "lunch", pickupMinutes: 750, status: "placed",
 //     placedAt: (date and time), lines: [...cart lines], totals: {...}, budget: 75 }
@@ -402,10 +405,15 @@ function buildItemCard(item) {
     const price = item.price[currentMeal];
     const unavailableReason = getUnavailableReason(item);
 
+    // How much this item (with tax) would go over the customer's budget
+    const overBudget = unavailableReason ? 0 : getAmountOverBudget(item, currentMeal);
+
     // Pick the label shown in the bottom-left corner of the card
     let badge = "<span></span>";
     if (unavailableReason) {
         badge = `<span class="badge badge-out">${escapeHtml(unavailableReason)}</span>`;
+    } else if (overBudget > 0) {
+        badge = `<span class="badge badge-budget">Over budget by ${formatMoney(overBudget)}</span>`;
     } else if (item.stock <= LOW_STOCK_LIMIT) {
         badge = `<span class="badge badge-low">Only ${item.stock} left</span>`;
     } else if (hasOptions(item)) {
@@ -421,7 +429,7 @@ function buildItemCard(item) {
     const advisoryMark = item.advisory ? " *" : "";
 
     return `
-        <article class="item-card ${unavailableReason ? "sold-out" : ""}">
+        <article class="item-card ${unavailableReason ? "sold-out" : ""} ${overBudget > 0 ? "over-budget" : ""}">
             <div class="item-top">
                 <h3 class="item-name">${escapeHtml(item.name)}${advisoryMark}</h3>
                 <span class="item-price">${formatMoney(price)}</span>
@@ -448,9 +456,13 @@ function renderMenu() {
             continue;
         }
 
-        // Get the items in this section that are served at this meal
+        // Get the items in this section that are served at this meal.
+        // With "Only show items that fit" checked, hide items that are
+        // unavailable or over the budget.
         const sectionItems = MENU_ITEMS.filter(item =>
-            item.section === section.id && isServedAt(item, currentMeal)
+            item.section === section.id && isServedAt(item, currentMeal) &&
+            (!showOnlyAffordable || budget === null ||
+             (!getUnavailableReason(item) && getAmountOverBudget(item, currentMeal) === 0))
         );
 
         if (sectionItems.length === 0) {
@@ -472,6 +484,10 @@ function renderMenu() {
         listHtml += `</div>`;
     }
 
+    if (listHtml === "") {
+        listHtml = `<div class="panel empty-cart"><p>Nothing on the ${currentMeal} menu fits what's left of your budget.
+                    Try raising your budget or removing something from your cart.</p></div>`;
+    }
     document.getElementById("section-tabs").innerHTML = tabsHtml;
     document.getElementById("menu-list").innerHTML = listHtml;
 }
@@ -616,6 +632,19 @@ function updateDialogTotal() {
     const quantity = /^\d+$/.test(quantityText) ? Number(quantityText) : 1;
     const lineTotal = roundMoney(selections.unitPrice * quantity);
     document.getElementById("dialog-total").textContent = formatMoney(lineTotal);
+
+    // Budget note: does this choice (with tax) fit what's left?
+    const note = document.getElementById("dialog-budget-note");
+    const left = getBudgetLeft();
+    note.classList.remove("over");
+    if (left === null) {
+        note.textContent = "";
+    } else if (addTax(lineTotal) <= left) {
+        note.textContent = `Fits your budget (${formatMoney(left)} left).`;
+    } else {
+        note.textContent = `This would put you ${formatMoney(roundMoney(addTax(lineTotal) - left))} over your budget.`;
+        note.classList.add("over");
+    }
 }
 
 // Runs when "Add to Cart" is pressed inside the options window
@@ -796,6 +825,30 @@ function updateCartCount() {
 
 /* ---------- 9. Totals & budget ---------- */
 
+// Money left in the budget after everything in the cart (with tax),
+// or null if no budget is set. Can be negative if the cart is over budget.
+function getBudgetLeft() {
+    if (budget === null) {
+        return null;
+    }
+    return roundMoney(budget - calculateTotals().total);
+}
+
+// Adds sales tax to an amount, e.g. 10 -> 10.70
+function addTax(amount) {
+    return roundMoney(amount + roundMoney(amount * TAX_RATE));
+}
+
+// How much one of this item (base price, with tax) would go over the budget.
+// Returns 0 if it fits or if no budget is set.
+function getAmountOverBudget(item, meal) {
+    const left = getBudgetLeft();
+    if (left === null) {
+        return 0;
+    }
+    return Math.max(0, roundMoney(addTax(item.price[meal]) - left));
+}
+
 // Adds up the cart: subtotal, tax, and total
 function calculateTotals() {
     let subtotal = 0;
@@ -819,6 +872,11 @@ function updateTotals() {
     const fill = document.getElementById("budget-fill");
     const status = document.getElementById("budget-status");
 
+    // The Menu page shows the budget too, and its "over budget" labels
+    // depend on the cart, so they are redrawn whenever the totals change
+    updateMenuBudgetStatus();
+    renderMenu();
+
     if (budget === null) {
         bar.hidden = true;
         status.textContent = "Set a budget to keep track of your spending.";
@@ -841,20 +899,45 @@ function updateTotals() {
     }
 }
 
-// Runs every time the customer types in the budget box
-function updateBudget() {
-    const input = document.getElementById("budget-input");
-    const errorElement = document.getElementById("budget-error");
-    const error = validateBudget(input.value);
+// Runs every time the customer types in a budget box. There are two boxes
+// (Cart page and Menu page) that always show the same budget.
+function updateBudget(input) {
+    const boxes = [
+        { input: document.getElementById("budget-input"), error: document.getElementById("budget-error") },
+        { input: document.getElementById("menu-budget-input"), error: document.getElementById("menu-budget-error") }
+    ];
+    const current = boxes.find(box => box.input === input);
+    const other = boxes.find(box => box.input !== input);
 
-    setError(errorElement, input, error);
+    const error = validateBudget(input.value);
+    setError(current.error, input, error);
     if (error) {
         return;   // keep the last good budget until the input is fixed
     }
 
+    // Copy the value to the other box so both match
+    other.input.value = input.value;
+    setError(other.error, other.input, "");
+
     const cleaned = cleanMoneyText(input.value);
     budget = cleaned === "" ? null : Number(cleaned);
     updateTotals();
+}
+
+// Shows how much budget is left in the strip at the top of the Menu page
+function updateMenuBudgetStatus() {
+    const status = document.getElementById("menu-budget-status");
+    const fitsOnly = document.getElementById("fits-only-label");
+    const left = getBudgetLeft();
+
+    fitsOnly.hidden = left === null;
+    if (left === null) {
+        status.textContent = "Set a budget to see which items fit.";
+    } else if (left >= 0) {
+        status.textContent = `${formatMoney(left)} left (after tax and your cart)`;
+    } else {
+        status.textContent = `Your cart is ${formatMoney(-left)} over budget`;
+    }
 }
 
 // Shows a warning pop-up if the cart total is now over the budget
@@ -1424,8 +1507,8 @@ const HELP_TOPICS = [
         id: "budget", faq: "How does the budget work?",
         keywords: ["budget"],
         answer: () => {
-            let text = "Type an amount in the budget box on the Cart page. A bar shows how much you've used, and you'll get a warning if your order goes over. " +
-                "You can't place an order that's over your budget.";
+            let text = "Type an amount in the budget box on the Menu or Cart page. Items that cost more than you have left are labeled \"Over budget\", " +
+                "and you can check \"Only show items that fit\" to hide them. You can't place an order that's over your budget.";
             if (budget !== null) {
                 const total = calculateTotals().total;
                 text += total > budget
@@ -1973,6 +2056,40 @@ function tryStockList(question, foundItems) {
     return null;
 }
 
+// "What can I afford?", "what can I get for $20?" -> items that fit, with tax
+function tryAffordable(question) {
+    const lower = question.toLowerCase();
+    const asks = /afford|fits? (in )?(my )?budget|within (my )?budget|what can i (get|buy|order|have) (for|with)/.test(lower);
+    if (!asks) {
+        return null;
+    }
+
+    // Use a dollar amount from the question, or what's left of the budget
+    const typedAmount = findDollarAmount(question) ?? (lower.match(/(?:for|with)\s+(\d+(?:\.\d{1,2})?)/) || [])[1];
+    const amount = typedAmount !== undefined && typedAmount !== null ? Number(typedAmount) : getBudgetLeft();
+    if (amount === null) {
+        return {
+            text: "Set a budget first, on the Menu or Cart page, or ask with an amount, like \"what can I get for $20?\"",
+            actions: [{ label: "Set a Budget", section: null, meal: currentMeal }]
+        };
+    }
+
+    const items = MENU_ITEMS
+        .filter(item => isServedAt(item, currentMeal) && !getUnavailableReason(item) &&
+                        addTax(item.price[currentMeal]) <= amount)
+        .sort((a, b) => b.price[currentMeal] - a.price[currentMeal]);
+    const source = typedAmount !== undefined && typedAmount !== null ? formatMoney(amount) : `your ${formatMoney(amount)} left`;
+    if (items.length === 0) {
+        return { text: `Nothing on the ${currentMeal} menu fits ${source} once tax is added.` };
+    }
+    const shown = items.slice(0, 8).map(item => describeItemInList(item, currentMeal));
+    const more = items.length > 8 ? ` and ${items.length - 8} more` : "";
+    return {
+        text: `With ${source} (including 7% tax), you can get any one of these from the ${currentMeal} menu: ${shown.join(", ")}${more}.`,
+        actions: [{ label: "Show only what fits", fitsOnly: true }]
+    };
+}
+
 // "What's under $15?", "cheapest dessert", "most expensive main"
 function tryPriceSearch(words, question) {
     const lower = question.toLowerCase();
@@ -2093,6 +2210,7 @@ function answerQuestion(question) {
     const answer =
         tryGlossary(words, question) ||
         tryStockList(question, foundItems.items) ||
+        tryAffordable(question) ||
         tryPriceSearch(words, question) ||
         trySectionList(words, bestTopic) ||
         tryItemAnswer(words, question, foundItems, bestTopic) ||
@@ -2116,6 +2234,8 @@ function buildActionButtons(actions) {
     for (const action of actions) {
         if (action.addItem) {
             html += `<button type="button" class="btn btn-primary btn-small" data-help-add="${action.addItem}">${escapeHtml(action.label)}</button>`;
+        } else if (action.fitsOnly) {
+            html += `<button type="button" class="btn btn-secondary btn-small" data-help-fits-only>${escapeHtml(action.label)}</button>`;
         } else if (action.page) {
             html += `<button type="button" class="btn btn-secondary btn-small" data-page="${action.page}">${escapeHtml(action.label)}</button>`;
         } else {
@@ -2311,8 +2431,15 @@ document.addEventListener("change", event => {
     }
 });
 
-// Budget box
-document.getElementById("budget-input").addEventListener("input", updateBudget);
+// Budget boxes (Cart page and Menu page)
+document.getElementById("budget-input").addEventListener("input", event => updateBudget(event.target));
+document.getElementById("menu-budget-input").addEventListener("input", event => updateBudget(event.target));
+
+// "Only show items that fit my budget"
+document.getElementById("fits-only").addEventListener("change", event => {
+    showOnlyAffordable = event.target.checked;
+    renderMenu();
+});
 
 
 // Checkout
@@ -2354,6 +2481,12 @@ document.addEventListener("click", event => {
     const addButton = event.target.closest("[data-help-add]");
     if (addButton) {
         addItemFromHelp(addButton.dataset.helpAdd);
+        return;
+    }
+    if (event.target.closest("[data-help-fits-only]")) {
+        showOnlyAffordable = true;
+        document.getElementById("fits-only").checked = true;
+        showSectionFromHelp(null, currentMeal);
         return;
     }
     const sectionButton = event.target.closest("[data-help-section]");

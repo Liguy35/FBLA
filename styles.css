@@ -44,6 +44,11 @@
     box-sizing: border-box;
 }
 
+/* Anything marked "hidden" stays hidden, even if a layout rule says otherwise */
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     font-family: var(--font-body);
@@ -480,6 +485,58 @@ summary:focus-visible {
     background: var(--brass-gold);
 }
 
+/* Budget strip at the top of the Menu page */
+.budget-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.6rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.budget-strip-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+}
+
+.budget-strip-field input {
+    width: 7.5rem;
+}
+
+.budget-strip .hint,
+.budget-strip .error-message {
+    margin: 0;
+}
+
+.budget-strip .error-message {
+    flex-basis: 100%;
+}
+
+.fits-only {
+    margin-left: auto;
+}
+
+.dialog-budget-note {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--pub-green);
+}
+
+.dialog-budget-note:empty {
+    display: none;
+}
+
+.dialog-budget-note.over {
+    color: var(--error);
+}
+
 /* Leave room for the sticky header when jumping to a section */
 .menu-section-title {
     scroll-margin-top: 90px;
@@ -560,6 +617,18 @@ summary:focus-visible {
 .badge-low {
     background: var(--warning-bg);
     color: var(--brass-gold);
+}
+
+.badge-budget {
+    background: #fff;
+    border: 1px solid var(--error);
+    color: var(--error);
+}
+
+/* Items the customer can't afford right now are faded a little */
+.item-card.over-budget .item-top,
+.item-card.over-budget .item-desc {
+    opacity: 0.75;
 }
 
 .badge-out {
