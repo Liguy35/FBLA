@@ -16,9 +16,10 @@
       9. Totals & budget
      10. Checkout (name, pickup time, place order)
      11. Order summary report (filter, sort, analyze, print)
-     12. Pop-up messages
-     13. Event listeners (connect buttons to functions)
-     14. Start the program
+     12. Help page (common questions + Q&A helper)
+     13. Pop-up messages
+     14. Event listeners (connect buttons to functions)
+     15. Start the program
    ========================================================================== */
 
 
@@ -347,6 +348,9 @@ function showPage(pageName) {
     currentPage = pageName;
     if (pageName === "cart") {
         updatePickupHint();
+    }
+    if (pageName === "help") {
+        renderFaq();   // refresh live answers
     }
     window.scrollTo(0, 0);
 }
@@ -1201,7 +1205,512 @@ function renderReport() {
 }
 
 
-/* ---------- 12. Pop-up messages ---------- */
+/* ---------- 12. Help page ----------
+   The Q&A helper answers questions typed in the customer's own words.
+   How it works:
+     1. Clean the question: lowercase, remove punctuation, drop plural "s".
+     2. Swap synonyms for one main word ("cost" and "how much" -> "price").
+     3. Look for a menu item name in the question (allows small typos).
+     4. Score every help topic by how many of its keywords appear.
+     5. Answer about the item, the best topic, or suggest example questions.
+   Many answers use live data (stock, cart, budget, time), not fixed text. */
+
+// Words that mean the same thing are changed to one main word
+const SYNONYMS = {
+    cost: "price", much: "price", dollar: "price", expensive: "price", cheap: "price",
+    sold: "available", stock: "available", left: "available", availability: "available",
+    serve: "available", served: "available",
+    child: "kid", children: "kid", childrens: "kid", toddler: "kid",
+    spend: "budget", afford: "budget", money: "budget", spending: "budget",
+    owe: "total", bill: "total", basket: "cart",
+    open: "hour", opening: "hour", close: "hour", closing: "hour", kitchen: "hour",
+    pick: "pickup", collect: "pickup", ready: "pickup",
+    remove: "change", delete: "change", edit: "change", update: "change", quantity: "change",
+    allergen: "allergy", gluten: "allergy", dairy: "allergy", nut: "allergy", peanut: "allergy",
+    address: "location", where: "location", directions: "location", phone: "location", call: "location",
+    pay: "payment", card: "payment", cash: "payment",
+    receipt: "summary", report: "summary", print: "summary", confirmation: "summary",
+    asterisk: "star", undercooked: "star", raw: "star",
+    maximum: "limit", max: "limit", most: "limit",
+    mix: "both", combine: "both", switch: "both",
+    cannot: "cant", unavailable: "cant", disabled: "cant"
+};
+
+// Common words that don't help find the answer
+const STOP_WORDS = ["the", "a", "an", "is", "are", "i", "me", "my", "do", "does", "you", "your",
+    "of", "to", "for", "it", "in", "on", "and", "or", "what", "whats", "please",
+    "with", "get", "have", "has", "there", "this", "that", "at", "be", "any", "some", "can"];
+
+// Words that appear in many item names, so they don't identify one item
+const GENERIC_NAME_WORDS = ["irish", "classic", "traditional", "the"];
+
+// Help topics. Each has keywords to match and an answer function.
+// "weak" keywords are very common words, so they count for half a point.
+// "faq" topics are also listed under Common Questions.
+const HELP_TOPICS = [
+    {
+        id: "how-to-order", faq: "How do I place an order?",
+        keywords: ["start", "place", "buy", "ordering", "step"],
+        weak: ["how", "order"],
+        answer: () => "Open the Menu, choose Lunch or Dinner, and press Add to Cart on any item. " +
+            "Pick your options and quantity, then go to your Cart. Enter your name and a pickup time and press Place Order."
+    },
+    {
+        id: "unavailable", faq: "Why can't I order some items?",
+        keywords: ["cant", "why", "grey", "gray", "available"],
+        answer: () => {
+            const soldOut = MENU_ITEMS.filter(item => item.stock <= 0).map(item => item.name);
+            let text = "Items show Unavailable when they are sold out, or when they are only served at certain times (the Sunday Roast dinner is served Sundays from 4:00 PM).";
+            text += soldOut.length > 0
+                ? " Sold out right now: " + [...new Set(soldOut)].join(", ") + "."
+                : " Nothing is sold out right now.";
+            return text;
+        }
+    },
+    {
+        id: "sunday-roast", faq: "When can I get the Sunday Roast?",
+        keywords: ["sunday", "roast"],
+        answer: () => {
+            const roast = findItemById("sunday-roast");
+            const reason = getUnavailableReason(roast);
+            const status = reason === ""
+                ? `It's available right now (${roast.stock} left).`
+                : reason === "Sold out" ? "It's sold out for today." : "It isn't being served right now.";
+            return `The Sunday Roast dinner (${formatMoney(roast.price.dinner)}) is served Sundays from 4:00 PM until sold out. ${status} ` +
+                `There is also a Sunday Roast sandwich on the lunch menu (${formatMoney(findItemById("sunday-roast-sandwich").price.lunch)}) every day.`;
+        }
+    },
+    {
+        id: "hours", faq: "What are the kitchen hours?",
+        keywords: ["hour", "late", "early", "day"],
+        answer: () => `The kitchen serves from ${formatClock(KITCHEN_OPEN_HOUR * 60)} to ${formatClock(KITCHEN_CLOSE_HOUR * 60)} every day, ` +
+            `so online pickups must be in those hours. ${describeEarliestPickup()}`
+    },
+    {
+        id: "pickup", faq: "When will my order be ready?",
+        keywords: ["pickup", "when", "long", "wait", "time"],
+        answer: () => `Please allow at least ${PREP_MINUTES} minutes for the kitchen to prepare your food. ` +
+            `You choose a pickup time for today when you place your order. ${describeEarliestPickup()}`
+    },
+    {
+        id: "budget", faq: "How does the budget work?",
+        keywords: ["budget"],
+        answer: () => {
+            let text = "Type an amount in the budget box on the Cart page. A bar shows how much you've used, and you'll get a warning if your order goes over. " +
+                "You can't place an order that's over your budget.";
+            if (budget !== null) {
+                const total = calculateTotals().total;
+                text += total > budget
+                    ? ` Right now you are ${formatMoney(roundMoney(total - budget))} over your ${formatMoney(budget)} budget.`
+                    : ` Right now you have ${formatMoney(roundMoney(budget - total))} left of your ${formatMoney(budget)} budget.`;
+            }
+            return text;
+        }
+    },
+    {
+        id: "tax", faq: "How much is sales tax?",
+        keywords: ["tax", "taxe"],
+        answer: () => `Sales tax is ${Math.round(TAX_RATE * 100)}%: the 6% Florida state tax plus Manatee County's 1% surtax. It's added on the Cart page.`
+    },
+    {
+        id: "total", faq: null,
+        keywords: ["total", "cart", "subtotal"],
+        answer: () => {
+            if (cart.length === 0) {
+                return "Your cart is empty right now.";
+            }
+            const totals = calculateTotals();
+            const count = cart.reduce((sum, line) => sum + line.quantity, 0);
+            return `You have ${count} item${count === 1 ? "" : "s"} in your cart. ` +
+                `Subtotal ${formatMoney(totals.subtotal)} + tax ${formatMoney(totals.tax)} = ${formatMoney(totals.total)}.`;
+        }
+    },
+    {
+        id: "kids", faq: "Who can order from the kids menu?",
+        keywords: ["kid", "age", "squash", "young", "old"],
+        answer: () => `Kids meals are ${formatMoney(12)} for ages ${KIDS_MAX_AGE} and under, and each one comes with a free glass of Irish squash (blackcurrant or orange). ` +
+            "You'll be asked to confirm the age when you add one."
+    },
+    {
+        id: "lunch-dinner", faq: "Can I order lunch and dinner items together?",
+        keywords: ["lunch", "dinner", "both", "together"],
+        answer: () => "No. Each order is lunch or dinner, because some prices are different (like the Seafood Chowder) and each order has one pickup time. " +
+            "Place one order, then start another."
+    },
+    {
+        id: "change", faq: "How do I change or remove an item?",
+        keywords: ["change", "wrong", "mistake", "fewer", "more"],
+        answer: () => "On the Cart page, use the − and + buttons or type a new quantity. Press Remove to take an item out."
+    },
+    {
+        id: "limit", faq: null,
+        keywords: ["limit", "many", "large", "big", "group"],
+        answer: () => `You can order up to ${MAX_PER_ITEM} of any one item online, as long as there's enough in stock. ` +
+            `For large groups, call Delany's at (941) 222-1100.`
+    },
+    {
+        id: "summary", faq: "Where do I see my order after I place it?",
+        keywords: ["summary", "after", "placed", "history", "number"],
+        answer: () => {
+            let text = "After you place an order, the Order Summary page shows your receipt. You can filter it, sort it, and print it.";
+            if (orders.length > 0) {
+                const last = orders[orders.length - 1];
+                text += ` Your latest order is #${last.number} for ${last.name}, ready at ${formatClock(last.pickupMinutes)}.`;
+            }
+            return text;
+        }
+    },
+    {
+        id: "payment", faq: "How do I pay?",
+        keywords: ["payment"],
+        answer: () => "This ordering system doesn't take payment online, so no card details are ever entered. You pay when you pick up your order."
+    },
+    {
+        id: "allergy", faq: "Does the menu list allergens?",
+        keywords: ["allergy", "allergic", "vegan", "ingredient"],
+        answer: () => "The menu doesn't list allergen information. Please call Delany's at (941) 222-1100 before ordering if you have a food allergy."
+    },
+    {
+        id: "star", faq: "What does the * next to some items mean?",
+        keywords: ["star", "mean"],
+        answer: () => "Items marked * may be cooked to order. Consuming raw or undercooked meats, poultry, seafood, shellfish, or eggs may increase your risk of foodborne illness."
+    },
+    {
+        id: "location", faq: null,
+        keywords: ["location", "find", "contact"],
+        answer: () => "Delany's Public House is at 8110 Lakewood Main St, Lakewood Ranch, FL 34202. Phone: (941) 222-1100."
+    }
+];
+
+// Example questions shown when the helper doesn't understand
+const EXAMPLE_QUESTIONS = [
+    "How much is the fish and chips?",
+    "Is the salmon boxty available?",
+    "When is the Sunday Roast?",
+    "What's my total?"
+];
+
+// Describes the earliest pickup time today
+function describeEarliestPickup() {
+    const earliest = getEarliestPickup();
+    return earliest > KITCHEN_CLOSE_HOUR * 60
+        ? "The kitchen is closed for online orders for the rest of today."
+        : `The earliest pickup today is ${formatClock(earliest)}.`;
+}
+
+// Cleans one word: lowercase, no punctuation, no plural "s"
+function normalizeWord(word) {
+    let clean = word.toLowerCase().replace(/[^a-z]/g, "");
+    if (clean.length > 3 && clean.endsWith("s") && !clean.endsWith("ss")) {
+        clean = clean.slice(0, -1);
+    }
+    return clean;
+}
+
+// Splits a question into clean words, with synonyms swapped in
+function getQuestionWords(question) {
+    const words = question
+        .replace(/[’']/g, "")            // "shepherd's" -> "shepherds"
+        .replace(/\$/g, " dollar ")      // "$" means a price question
+        .split(/[^A-Za-z]+/)
+        .map(normalizeWord)
+        .filter(word => word !== "");
+
+    return words.map(word => SYNONYMS[word] || word);
+}
+
+// Counts how many letters must change to turn one word into another
+// (Levenshtein distance). "shepard" -> "shepherd" is 2.
+function countEdits(a, b) {
+    const previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+        const current = [i];
+        for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
+        }
+        previous.splice(0, previous.length, ...current);
+    }
+    return previous[b.length];
+}
+
+// True if two words match, allowing small typos in longer words
+function wordsMatch(typed, target) {
+    if (typed === target) {
+        return true;
+    }
+    if (target.length >= 7) {
+        return countEdits(typed, target) <= 2;
+    }
+    if (target.length >= 4) {
+        return countEdits(typed, target) <= 1;
+    }
+    return false;
+}
+
+// A short description of a kids meal, e.g. "Country style chicken tenders"
+// (the part before "with hand cut fries")
+function getKidsMealFood(item) {
+    return item.description.split(/ with | and hand/)[0];
+}
+
+// The name used in answers. Kids meals have funny names like
+// "I don't know", so the food is added: "I don't know" (Kids Mac N' Cheese)
+function getItemLabel(item) {
+    return item.kidsOnly ? `${item.name} (${getKidsMealFood(item)})` : item.name;
+}
+
+// The words that identify an item. Kids meals use their food
+// instead of their funny names.
+function getItemWords(item) {
+    const source = item.kidsOnly ? "kids " + getKidsMealFood(item) : item.name;
+    return source
+        .replace(/[’']/g, "")
+        .split(/[^A-Za-z]+/)
+        .map(normalizeWord)
+        .filter(word => word.length > 2 && !GENERIC_NAME_WORDS.includes(word) && !STOP_WORDS.includes(word));
+}
+
+// Every word used in any item name (used to decide when to allow typos)
+function getAllItemWords() {
+    const all = new Set();
+    for (const item of MENU_ITEMS) {
+        getItemWords(item).forEach(word => all.add(word));
+    }
+    return all;
+}
+
+// Finds the menu items mentioned in the question.
+// Returns { items: [...], exact: true/false }
+//   items: one item, several (if unclear), or none
+//   exact: true if at least one word matched with no typo
+function findItemsInQuestion(words) {
+    const allItemWords = getAllItemWords();
+
+    // Count how many item names use each word. Rare words count for more.
+    const wordUse = {};
+    for (const item of MENU_ITEMS) {
+        for (const word of new Set(getItemWords(item))) {
+            wordUse[word] = (wordUse[word] || 0) + 1;
+        }
+    }
+
+    // A typed word that is already a real menu word must match exactly,
+    // so "chip" matches "Chips" but not "Chop"
+    const matches = (typed, itemWord) =>
+        allItemWords.has(typed) ? typed === itemWord : wordsMatch(typed, itemWord);
+
+    let bestScore = 0;
+    let bestItems = [];
+    let bestExact = false;
+    for (const item of MENU_ITEMS) {
+        const itemWords = [...new Set(getItemWords(item))];
+        let score = 0;
+        let matchedCount = 0;
+        let exact = false;
+        for (const itemWord of itemWords) {
+            if (words.some(word => matches(word, itemWord))) {
+                score += 1 / wordUse[itemWord];
+                matchedCount++;
+                exact = exact || words.includes(itemWord);
+            }
+        }
+        if (score === 0) {
+            continue;
+        }
+        // Tie-breaker when 2+ words matched: items whose whole name was matched win
+        // ("shepherds pie" -> Shepherd's Pie, not the kids Mini shepherd's pie).
+        // One word like "chicken" stays a tie, so the helper asks which one.
+        if (matchedCount >= 2) {
+            score += 0.01 * (matchedCount / itemWords.length);
+        }
+
+        if (score > bestScore + 0.0001) {
+            bestScore = score;
+            bestItems = [item];
+            bestExact = exact;
+        } else if (Math.abs(score - bestScore) <= 0.0001) {
+            bestItems.push(item);
+            bestExact = bestExact || exact;
+        }
+    }
+    return { items: bestItems, exact: bestExact };
+}
+
+// Scores each help topic by how many of its keywords are in the question
+function findBestTopic(words) {
+    let bestTopic = null;
+    let bestScore = 0;
+    for (const topic of HELP_TOPICS) {
+        let score = 0;
+        for (const keyword of topic.keywords) {
+            if (words.some(word => wordsMatch(word, keyword))) {
+                score += 1;
+            }
+        }
+        for (const keyword of topic.weak || []) {
+            if (words.includes(keyword)) {
+                score += 0.5;
+            }
+        }
+        if (score > bestScore) {
+            bestScore = score;
+            bestTopic = topic;
+        }
+    }
+    return { topic: bestTopic, score: bestScore };
+}
+
+// Builds an answer about one menu item, using live data
+function answerAboutItem(item, words) {
+    const label = getItemLabel(item);
+    const wantsPrice = words.includes("price");
+    const wantsAvailability = words.includes("available") || words.includes("cant");
+
+    // Prices for each meal the item is served at
+    const prices = Object.keys(item.price)
+        .map(meal => `${formatMoney(item.price[meal])} at ${meal}`)
+        .join(" and ");
+    const sameEverywhere = new Set(Object.values(item.price)).size === 1;
+    const priceText = sameEverywhere
+        ? `${label} is ${formatMoney(Object.values(item.price)[0])}.`
+        : `${label} is ${prices}.`;
+
+    // Stock and schedule right now
+    const reason = getUnavailableReason(item);
+    let availabilityText;
+    if (reason === "Sold out") {
+        availabilityText = `Sorry, ${label} is sold out today.`;
+    } else if (reason) {
+        availabilityText = `${label} is only served ${reason} (dinner menu).`;
+    } else {
+        const meals = Object.keys(item.price).map(capitalize).join(" and ");
+        const stockText = item.stock <= LOW_STOCK_LIMIT ? `only ${item.stock} left` : "available";
+        availabilityText = `Yes, ${label} is ${stockText} (${meals} menu).`;
+    }
+
+    if (wantsPrice && !wantsAvailability) {
+        return priceText + (hasOptions(item) ? " Some options cost extra." : "");
+    }
+    if (wantsAvailability && !wantsPrice) {
+        return availabilityText;
+    }
+    // Kids meals already show their food in the label
+    const description = item.kidsOnly ? "" : " " + item.description + ".";
+    return `${priceText} ${availabilityText}${description}`;
+}
+
+// Some items have the same name at lunch and dinner. If they are the same
+// dish (same description), they are answered as one item with both prices.
+// If they are different dishes (like the Sunday Roast sandwich and the
+// Sunday Roast dinner), each one gets its own answer.
+function answerAboutSameNameItems(items, words) {
+    const answers = [];
+    const handled = [];
+    const differentDishes = new Set(items.map(item => item.description)).size > 1;
+    for (const item of items) {
+        if (handled.includes(item)) {
+            continue;
+        }
+        const sameDish = items.filter(other => other.description === item.description);
+        handled.push(...sameDish);
+
+        const combined = { ...item, price: {}, stock: 0 };
+        for (const dish of sameDish) {
+            Object.assign(combined.price, dish.price);
+            combined.stock = Math.max(combined.stock, dish.stock);
+        }
+        // Different dishes get a full answer each, so the customer can tell them apart
+        answers.push(answerAboutItem(combined, differentDishes ? [] : words));
+    }
+    return answers.join(" ");
+}
+
+// The main Q&A function: takes a question, returns an answer
+function answerQuestion(question) {
+    const words = getQuestionWords(question).filter(word => !STOP_WORDS.includes(word));
+    const found = findItemsInQuestion(words);
+    const items = found.items;
+    const best = findBestTopic(words);
+
+    // Item questions ("how much is...", "is ... available") are answered with live data.
+    // If the item was only found through a typo, a matching topic wins instead.
+    const asksAboutItem = words.includes("price") || words.includes("available");
+    const isItemQuestion = items.length > 0 &&
+        (asksAboutItem || best.score === 0 || (found.exact && best.score <= 1));
+
+    if (isItemQuestion) {
+        const names = [...new Set(items.map(getItemLabel))];
+        if (names.length === 1) {
+            return { text: answerAboutSameNameItems(items, words) };
+        }
+        // Several items match: if a help topic also matches, answer the topic
+        // ("what comes with the kids meals"); otherwise ask which item they mean
+        if (names.length <= 5 && !best.topic) {
+            return { text: "Did you mean " + names.join(", ") + "? Please ask again with the full name." };
+        }
+    }
+
+    if (best.topic) {
+        return { text: best.topic.answer() };
+    }
+
+    return {
+        text: "Sorry, I'm not sure how to answer that. Try asking about prices, what's available, pickup times, your budget, or how to order. You can also call Delany's at (941) 222-1100.",
+        suggest: true
+    };
+}
+
+// Runs when the customer presses Ask
+function askQuestion(question) {
+    const input = document.getElementById("help-question");
+    const errorElement = document.getElementById("help-error");
+    const answerElement = document.getElementById("help-answer");
+    const trimmed = question.trim();
+
+    // Check the question before answering
+    if (trimmed === "") {
+        setError(errorElement, input, "Type a question first.");
+        return;
+    }
+    if (getQuestionWords(trimmed).length === 0) {
+        setError(errorElement, input, "Please use words in your question.");
+        return;
+    }
+    setError(errorElement, input, "");
+
+    const result = answerQuestion(trimmed);
+    let html = `<div class="answer-bubble">
+        <p class="answer-question">You asked: “${escapeHtml(trimmed)}”</p>
+        <p>${escapeHtml(result.text)}</p>`;
+    if (result.suggest) {
+        html += `<div class="suggestions">`;
+        for (const example of EXAMPLE_QUESTIONS) {
+            html += `<button type="button" class="chip" data-example-question="${escapeHtml(example)}">${escapeHtml(example)}</button>`;
+        }
+        html += `</div>`;
+    }
+    html += `</div>`;
+    answerElement.innerHTML = html;
+}
+
+// Draws the Common Questions list. Answers are rebuilt each time,
+// so live answers (like sold-out items) are always up to date.
+function renderFaq() {
+    let html = "";
+    for (const topic of HELP_TOPICS) {
+        if (topic.faq) {
+            html += `<details class="faq">
+                <summary>${escapeHtml(topic.faq)}</summary>
+                <p>${escapeHtml(topic.answer())}</p>
+            </details>`;
+        }
+    }
+    document.getElementById("faq-list").innerHTML = html;
+}
+
+
+/* ---------- 13. Pop-up messages ---------- */
 
 // Shows a short message at the bottom of the screen for a few seconds
 function showToast(message, type = "info") {
@@ -1215,7 +1724,7 @@ function showToast(message, type = "info") {
 }
 
 
-/* ---------- 13. Event listeners ---------- */
+/* ---------- 14. Event listeners ---------- */
 
 // One click listener for the whole page. It checks what was clicked
 // and calls the matching function.
@@ -1319,10 +1828,25 @@ document.getElementById("report-sort").addEventListener("change", renderReport);
 document.getElementById("print-report").addEventListener("click", () => window.print());
 
 
-/* ---------- 14. Start the program ---------- */
+// Help page: Ask button (or Enter) and example question buttons
+document.getElementById("help-form").addEventListener("submit", event => {
+    event.preventDefault();   // stop the page from reloading
+    askQuestion(document.getElementById("help-question").value);
+});
+document.addEventListener("click", event => {
+    const example = event.target.closest("[data-example-question]");
+    if (example) {
+        document.getElementById("help-question").value = example.dataset.exampleQuestion;
+        askQuestion(example.dataset.exampleQuestion);
+    }
+});
+
+
+/* ---------- 15. Start the program ---------- */
 switchMeal(currentMeal);
 renderCart();
 renderReport();
+renderFaq();
 updatePickupHint();
 
 // Keep the earliest pickup time up to date every minute

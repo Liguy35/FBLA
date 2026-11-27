@@ -97,7 +97,13 @@ It must also handle real-world situations:
      - Placing an order lowers stock, so items can sell out during the day
      - Report: filter by section, sort 5 ways, spending-by-section chart, print button,
        and an "All orders today" staff view (total sales, average order, top seller)
-   - 4d. Help page Q&A helper
+   - 4d. Help page Q&A helper ✅
+     - Common Questions: 14 questions, some with live answers (what's sold out, budget left, latest order)
+     - "Ask a question" box answers questions typed in your own words:
+       cleans the text, swaps synonyms ("cost" → "price"), finds menu items (allows small typos,
+       e.g. "shepards pie"), scores help topics by keywords, and answers with live data
+       (prices, stock, Sunday Roast hours, cart total). If it isn't sure, it says so and suggests questions.
+   - Storefront photo added to the Home page
 5. **Input validation & edge cases**
 6. **Testing** – try every invalid input and sold-out case
 7. **Final documentation & credits**
@@ -131,6 +137,7 @@ Get permission first and credit every photo in the Credits section below.
 | `styles.css` | Colors, layout, and design |
 | `menu-data.js` | Menu items, prices, options, and stock (data only) |
 | `script.js` | All ordering logic |
+| `images/` | Photos used on the site |
 | `README.md` | Project plan and documentation |
 
 ---
@@ -147,4 +154,5 @@ Get permission first and credit every photo in the Credits section below.
 - Sales tax rates: Florida Department of Revenue, Form DR-15DSS, Discretionary Sales Surtax Information for Calendar Year 2026 – https://floridarevenue.com/Forms_library/current/dr15dss_26.pdf
 - Menu items, descriptions, and prices: Delany's Public House printed Lunch, Dinner, and Kids menus (Executive Chef Nils Tarantik)
   - Spelling corrected from the printed menu: "Rueben" → "Reuben", "onionraita" → "onion, raita"
-- *(Add photo and logo sources here as they are used.)*
+- Storefront photo (`images/delanys-storefront.jpg`): Delany's Public House *(confirm the original source and permission)*
+- *(Add other photo and logo sources here as they are used.)*

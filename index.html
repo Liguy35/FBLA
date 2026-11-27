@@ -33,10 +33,17 @@
         <!-- ================= PAGE 1: HOME / INSTRUCTIONS ================= -->
         <section class="page active" id="page-home">
             <div class="hero">
-                <p class="eyebrow">Irish pub &amp; restaurant on Lakewood Ranch Main Street</p>
-                <h1>Welcome to Delany's</h1>
-                <p class="hero-text">Order lunch, dinner, dessert, or a kids meal in a few quick steps.</p>
-                <button class="btn btn-gold btn-large" data-page="menu">Start Your Order</button>
+                <div class="hero-content">
+                    <p class="eyebrow">Irish pub &amp; restaurant on Lakewood Ranch Main Street</p>
+                    <h1>Welcome to Delany's</h1>
+                    <p class="hero-text">Order lunch, dinner, dessert, or a kids meal in a few quick steps.</p>
+                    <button class="btn btn-gold btn-large" data-page="menu">Start Your Order</button>
+                </div>
+                <figure class="hero-photo">
+                    <img src="images/delanys-storefront.jpg" width="640" height="314"
+                         alt="The front of Delany's Public House on Lakewood Main Street, with a yellow front door, green and gold balloons, and whiskey barrels">
+                    <figcaption>8110 Lakewood Main St · Photo: Delany's Public House</figcaption>
+                </figure>
             </div>
 
             <h2 class="section-title">How to Order</h2>
@@ -179,24 +186,25 @@
                 <h1>Help</h1>
             </div>
 
-            <!-- Q&A helper (stretch goal, built in step 4) -->
-            <div class="panel">
-                <label class="field">
+            <!-- Q&A helper: type a question in your own words -->
+            <form class="panel ask-form" id="help-form">
+                <label class="field" for="help-question">
                     <span>Ask a question</span>
-                    <input type="text" id="help-question" placeholder="e.g. When is the Sunday Roast available?">
                 </label>
-                <p class="hint" id="help-answer">Answers will appear here.</p>
-            </div>
+                <div class="ask-row">
+                    <input type="text" id="help-question" maxlength="200" autocomplete="off"
+                           placeholder="e.g. When is the Sunday Roast available?">
+                    <button class="btn btn-primary" type="submit">Ask</button>
+                </div>
+                <p class="error-message" id="help-error" hidden></p>
+                <div class="help-answer" id="help-answer" aria-live="polite">
+                    <p class="hint">Ask about prices, what's available, pickup times, your budget, or how to order.</p>
+                </div>
+            </form>
 
             <h2 class="section-title">Common Questions</h2>
-            <details class="faq">
-                <summary>How do I add an item to my order?</summary>
-                <p>Open the Menu, pick Lunch or Dinner, and press Add to Cart on any item.</p>
-            </details>
-            <details class="faq">
-                <summary>Why can't I add some items?</summary>
-                <p>Items marked Sold Out are unavailable today. Some items, like the Sunday Roast, are only served at certain times.</p>
-            </details>
+            <!-- Questions and answers filled in by script.js -->
+            <div id="faq-list"></div>
         </section>
 
     </main>
