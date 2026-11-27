@@ -119,16 +119,20 @@
                         <div class="grand-total"><dt>Total</dt><dd id="total">$0.00</dd></div>
                     </dl>
 
-                    <!-- Checkout fields are connected in part 4c -->
                     <label class="field">
                         <span>Name for the order</span>
-                        <input type="text" id="customer-name">
+                        <input type="text" id="customer-name" maxlength="40" autocomplete="name">
                     </label>
+                    <p class="error-message" id="name-error" hidden></p>
+
                     <label class="field">
-                        <span>Pickup time</span>
+                        <span>Pickup time (today)</span>
                         <input type="time" id="pickup-time">
                     </label>
+                    <p class="error-message" id="pickup-error" hidden></p>
+                    <p class="hint" id="pickup-hint">Kitchen hours: 11:00 AM – 11:00 PM</p>
 
+                    <p class="error-message" id="checkout-error" hidden></p>
                     <button class="btn btn-primary btn-block" id="place-order">Place Order</button>
                 </aside>
             </div>
@@ -142,43 +146,30 @@
             </div>
 
             <!-- Report controls: let the user customize and analyze the report -->
-            <div class="report-controls">
+            <div class="report-controls" id="report-controls" hidden>
+                <label class="field inline">
+                    <span>Report for</span>
+                    <select id="report-order"></select>
+                </label>
                 <label class="field inline">
                     <span>Show</span>
-                    <select id="report-filter">
-                        <option>All sections</option>
-                    </select>
+                    <select id="report-filter"></select>
                 </label>
                 <label class="field inline">
                     <span>Sort by</span>
                     <select id="report-sort">
-                        <option>Menu order</option>
-                        <option>Price (high to low)</option>
-                        <option>Price (low to high)</option>
+                        <option value="menu">Menu order</option>
+                        <option value="price-high">Price (high to low)</option>
+                        <option value="price-low">Price (low to high)</option>
+                        <option value="quantity">Quantity (most first)</option>
+                        <option value="name">Name (A to Z)</option>
                     </select>
                 </label>
+                <button class="btn btn-secondary" id="print-report">Print</button>
             </div>
 
-            <!-- Receipt (filled in by script.js) -->
-            <div class="panel receipt" id="receipt">
-                <!-- SAMPLE: replaced by script.js in step 4 -->
-                <div class="receipt-head">
-                    <span class="brand-name small">Delany's</span>
-                    <p>Order #1001 · Pickup 6:30 PM · Name: Sample</p>
-                </div>
-                <table class="receipt-table">
-                    <thead>
-                        <tr><th>Item</th><th>Qty</th><th>Price</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>Spice Bag <small>(Irish Bangers)</small></td><td>2</td><td>$40.00</td></tr>
-                        <tr><td>Delany's Caesar <small>(Add: Chicken)</small></td><td>1</td><td>$22.00</td></tr>
-                    </tbody>
-                    <tfoot>
-                        <tr><td colspan="2">Total</td><td>$62.00</td></tr>
-                    </tfoot>
-                </table>
-            </div>
+            <!-- The report itself (filled in by script.js) -->
+            <div id="report"></div>
         </section>
 
 

@@ -90,7 +90,13 @@ It must also handle real-world situations:
      - Sales tax 7%: 6% Florida + 1% Manatee County surtax (Florida Dept. of Revenue, Form DR-15DSS, 2026)
      - Input checks: required choices, whole-number quantities, stock limits, 20-per-item limit,
        kids meals ages 12 & under, budget format, one meal (lunch or dinner) per order, over-budget warning
-   - 4c. Place order + Order Summary report (filter and sort)
+   - 4c. Place order + Order Summary report (filter and sort) ✅
+     - Checkout checks: name (letters only, 2+ characters), pickup time during kitchen hours
+       (11:00 AM – 11:00 PM, from Delany's website), at least 20 minutes from now, under budget,
+       items still in stock
+     - Placing an order lowers stock, so items can sell out during the day
+     - Report: filter by section, sort 5 ways, spending-by-section chart, print button,
+       and an "All orders today" staff view (total sales, average order, top seller)
    - 4d. Help page Q&A helper
 5. **Input validation & edge cases**
 6. **Testing** – try every invalid input and sold-out case

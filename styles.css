@@ -810,11 +810,124 @@ input.invalid {
 
 /* ---------- 10. Order summary (report) ---------- */
 .report-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0;
     margin-bottom: 1rem;
 }
 
 .receipt {
-    max-width: 640px;
+    max-width: 820px;
+    margin-bottom: 1.25rem;
+}
+
+.receipt h2 {
+    font-size: 1.2rem;
+    margin-top: 1.25rem;
+}
+
+.receipt-head h2 {
+    margin-top: 0.5rem;
+}
+
+.confirmation {
+    background: var(--pub-green);
+    color: var(--cream);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    max-width: 820px;
+}
+
+.confirmation h2 {
+    color: var(--cream);
+    margin: 0 0 0.25rem;
+}
+
+.confirmation p {
+    margin: 0;
+}
+
+/* Quick numbers at the top of the report */
+.report-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.stat {
+    background: var(--cream);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.stat-value {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--pub-green);
+}
+
+/* Spending by section: a small bar for each section */
+.breakdown-row {
+    display: grid;
+    grid-template-columns: 11rem 1fr 6rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.3rem 0;
+}
+
+.breakdown-bar {
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--cream);
+    overflow: hidden;
+}
+
+.breakdown-fill {
+    height: 100%;
+    background: var(--brass-gold);
+}
+
+.breakdown-amount {
+    text-align: right;
+    font-weight: 600;
+}
+
+.filter-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    color: var(--brass-gold);
+    font-weight: 600;
+}
+
+.receipt-table .num {
+    text-align: right;
+}
+
+.receipt-table tfoot tr:first-child td {
+    border-top: 2px solid var(--pub-green);
+}
+
+.receipt-table tfoot td {
+    border-top: none;
+}
+
+.receipt-table tfoot .grand-total td {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    color: var(--pub-green);
 }
 
 .receipt-head {
@@ -840,11 +953,6 @@ input.invalid {
     border-bottom: 1px solid var(--border);
 }
 
-.receipt-table th:not(:first-child),
-.receipt-table td:not(:first-child) {
-    text-align: right;
-}
-
 .receipt-table small {
     color: var(--text-muted);
 }
@@ -852,7 +960,6 @@ input.invalid {
 .receipt-table tfoot td {
     font-weight: bold;
     border-bottom: none;
-    border-top: 2px solid var(--pub-green);
 }
 
 
@@ -894,7 +1001,29 @@ input.invalid {
 }
 
 
-/* ---------- 13. Small screens (tablets & phones) ---------- */
+/* ---------- 13. Printing (only the report is printed) ---------- */
+@media print {
+    .site-header,
+    .site-footer,
+    .report-controls,
+    .page-heading,
+    .toast,
+    .confirmation .btn {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .panel {
+        box-shadow: none;
+        border: none;
+    }
+}
+
+
+/* ---------- 14. Small screens (tablets & phones) ---------- */
 @media (max-width: 760px) {
     .cart-layout {
         grid-template-columns: 1fr;
@@ -906,5 +1035,9 @@ input.invalid {
 
     .hero h1 {
         font-size: 2rem;
+    }
+
+    .breakdown-row {
+        grid-template-columns: 7rem 1fr 5rem;
     }
 }
