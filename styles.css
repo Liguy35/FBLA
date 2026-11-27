@@ -1,5 +1,732 @@
-title {
-    font-size: 12px;
-    color: #333
-    outline: #000 solid 1px;
+/* ==========================================================================
+   styles.css – Delany's Digital Ordering System
+   --------------------------------------------------------------------------
+   Colors were sampled from Delany's printed menus and website so the
+   app matches the restaurant's look (dark timber, pub green, brass gold,
+   cream menu paper). Every text color passes WCAG AA contrast (4.5:1).
+
+   Fonts are built into every computer (no internet needed at competition).
+   ========================================================================== */
+
+
+/* ---------- 1. Color palette & design tokens ---------- */
+:root {
+    /* Brand colors */
+    --pub-green:   #1e4424;   /* "DELANY'S" logo green          */
+    --deep-teal:   #12403a;   /* dinner menu section headings   */
+    --brass-gold:  #7a5c28;   /* lunch menu headings (darkened for readability) */
+    --gold-light:  #c9a961;   /* gold used on dark backgrounds  */
+    --timber:      #171511;   /* website theme color            */
+    --cream:       #f5f1e8;   /* menu paper                     */
+    --paper:       #fbf9f4;   /* cards and panels               */
+
+    /* Text */
+    --text:        #2b2a26;
+    --text-muted:  #5d5a52;
+
+    /* Status colors (for validation and stock) */
+    --error:       #a3302a;
+    --warning-bg:  #f6e7c8;
+    --border:      #ddd6c6;
+
+    /* Fonts */
+    --font-heading: Georgia, "Times New Roman", serif;
+    --font-body: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    /* Shape */
+    --radius: 8px;
+    --shadow: 0 2px 6px rgba(23, 21, 17, 0.08);
+}
+
+
+/* ---------- 2. Base styles ---------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--cream);
+
+    /* Keep the footer at the bottom of the window on short pages */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-heading);
+    color: var(--pub-green);
+    line-height: 1.2;
+    margin: 0 0 0.5rem;
+}
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+}
+
+/* Visible focus outline for keyboard users */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--gold-light);
+    outline-offset: 2px;
+}
+
+
+/* ---------- 3. Header & navigation ---------- */
+.site-header {
+    background: var(--timber);
+    border-bottom: 3px solid var(--gold-light);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-name {
+    font-family: var(--font-heading);
+    font-weight: bold;
+    font-size: 1.9rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cream);
+    line-height: 1;
+}
+
+.brand-name.small {
+    font-size: 1.4rem;
+    color: var(--pub-green);
+}
+
+.brand-sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+}
+
+.main-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.nav-link {
+    background: none;
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.5rem 0.85rem;
+    font: inherit;
+    color: var(--cream);
+    cursor: pointer;
+}
+
+.nav-link:hover {
+    background: rgba(245, 241, 232, 0.12);
+}
+
+.nav-link.active {
+    background: var(--cream);
+    color: var(--timber);
+    font-weight: 600;
+}
+
+.cart-count {
+    display: inline-block;
+    min-width: 1.5em;
+    padding: 0 0.4em;
+    margin-left: 0.2em;
+    border-radius: 999px;
+    background: var(--gold-light);
+    color: var(--timber);
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+
+/* ---------- 4. Pages (only the active page is shown) ---------- */
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.section-title {
+    margin-top: 2rem;
+}
+
+
+/* ---------- 5. Buttons ---------- */
+.btn {
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.6rem 1.1rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--pub-green);
+    color: var(--cream);
+}
+
+.btn-primary:hover {
+    background: var(--deep-teal);
+}
+
+.btn-gold {
+    background: var(--gold-light);
+    color: var(--timber);
+}
+
+.btn-gold:hover {
+    background: var(--cream);
+}
+
+.btn:disabled {
+    background: var(--border);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+.btn-large {
+    font-size: 1.1rem;
+    padding: 0.85rem 1.6rem;
+}
+
+.btn-block {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--pub-green);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.link-button.danger {
+    color: var(--error);
+}
+
+
+/* ---------- 6. Home page ---------- */
+.hero {
+    background: var(--timber);
+    color: var(--cream);
+    border-radius: var(--radius);
+    padding: 3rem 2rem;
+    text-align: center;
+}
+
+.hero h1 {
+    color: var(--cream);
+    font-size: 2.6rem;
+}
+
+.eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+}
+
+.hero-text {
+    font-size: 1.15rem;
+    margin: 0 0 1.5rem;
+}
+
+.steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.step-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+}
+
+.step-card p {
+    margin: 0;
+}
+
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.5rem;
+    border-radius: 50%;
+    background: var(--pub-green);
+    color: var(--cream);
+    font-weight: bold;
+}
+
+.note {
+    margin-top: 1.5rem;
+    color: var(--text-muted);
+}
+
+
+/* ---------- 7. Menu page ---------- */
+.toggle {
+    display: inline-flex;
+    border: 2px solid var(--pub-green);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.toggle-option {
+    background: var(--paper);
+    border: none;
+    padding: 0.5rem 1.4rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--pub-green);
+    cursor: pointer;
+}
+
+.toggle-option.active {
+    background: var(--pub-green);
+    color: var(--cream);
+}
+
+.section-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.chip {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.chip.active {
+    border-color: var(--brass-gold);
+    color: var(--brass-gold);
+    font-weight: 600;
+}
+
+/* Section headings styled like the printed menu: gold text between lines */
+.menu-section-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--brass-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 1.3rem;
+    margin: 1.5rem 0 1rem;
+}
+
+.menu-section-title::before,
+.menu-section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--brass-gold);
+}
+
+.item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.item-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+}
+
+/* Sold-out items: fade the text, but keep the "Sold out" label readable */
+.item-card.sold-out .item-top,
+.item-card.sold-out .item-desc {
+    opacity: 0.6;
+}
+
+.item-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.item-name {
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--deep-teal);
+    margin: 0;
+}
+
+.item-price {
+    font-family: var(--font-heading);
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.item-desc {
+    flex: 1;
+    margin: 0.35rem 0 0.85rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.item-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--text-muted);
+}
+
+.badge-low {
+    background: var(--warning-bg);
+    color: var(--brass-gold);
+}
+
+.badge-out {
+    background: var(--error);
+    color: #fff;
+}
+
+.advisory {
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+
+/* ---------- 8. Panels, forms & validation ---------- */
+.panel {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+}
+
+.field {
+    display: block;
+    margin-bottom: 0.9rem;
+}
+
+.field > span {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.field.inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: 1.25rem;
+}
+
+.field.inline > span {
+    margin: 0;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: inherit;
+    background: #fff;
+    color: var(--text);
+}
+
+.field.inline select {
+    width: auto;
+}
+
+/* Red border + message for invalid input */
+input.invalid {
+    border: 2px solid var(--error);
+}
+
+.error-message {
+    margin: -0.5rem 0 0.9rem;
+    color: var(--error);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.hint {
+    margin: 0.35rem 0 1rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+
+/* ---------- 9. Cart page ---------- */
+.cart-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.cart-row {
+    display: grid;
+    grid-template-columns: 1fr auto 5rem auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.cart-row:last-child {
+    border-bottom: none;
+}
+
+.item-options {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.qty {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.qty-btn {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--cream);
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.qty-input {
+    width: 3.5rem;
+    text-align: center;
+}
+
+.row-price {
+    font-weight: 600;
+    text-align: right;
+}
+
+.budget-bar {
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.budget-fill {
+    height: 100%;
+    background: var(--pub-green);
+}
+
+.budget-fill.over {
+    background: var(--error);
+}
+
+.totals {
+    margin: 0 0 1.25rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+}
+
+.totals div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+}
+
+.totals dt,
+.totals dd {
+    margin: 0;
+}
+
+.grand-total {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: var(--pub-green);
+}
+
+
+/* ---------- 10. Order summary (report) ---------- */
+.report-controls {
+    margin-bottom: 1rem;
+}
+
+.receipt {
+    max-width: 640px;
+}
+
+.receipt-head {
+    border-bottom: 2px solid var(--pub-green);
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.receipt-head p {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+}
+
+.receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.receipt-table th,
+.receipt-table td {
+    padding: 0.5rem 0.25rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.receipt-table th:not(:first-child),
+.receipt-table td:not(:first-child) {
+    text-align: right;
+}
+
+.receipt-table small {
+    color: var(--text-muted);
+}
+
+.receipt-table tfoot td {
+    font-weight: bold;
+    border-bottom: none;
+    border-top: 2px solid var(--pub-green);
+}
+
+
+/* ---------- 11. Help page ---------- */
+.faq {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.faq summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.faq p {
+    margin: 0.5rem 0 0;
+}
+
+
+/* ---------- 12. Footer ---------- */
+.site-footer {
+    background: var(--timber);
+    color: var(--cream);
+    text-align: center;
+    padding: 1.5rem 1.25rem;
+    font-size: 0.9rem;
+}
+
+.site-footer p {
+    margin: 0.25rem 0;
+}
+
+.disclaimer {
+    color: var(--gold-light);
+    font-size: 0.8rem;
+}
+
+
+/* ---------- 13. Small screens (tablets & phones) ---------- */
+@media (max-width: 760px) {
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-row {
+        grid-template-columns: 1fr auto;
+    }
+
+    .hero h1 {
+        font-size: 2rem;
+    }
 }

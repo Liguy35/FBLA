@@ -68,8 +68,22 @@ It must also handle real-world situations:
    - Drinks menu left out on purpose: it is all alcohol, which a student ordering system should not sell
    - Stock counts are sample numbers for the demo (one item sold out, a few low) – not real inventory
    - Real-world rules stored in the data: Sunday Roast only Sundays from 4:00 PM, kids meals for ages 12 & under, raw/undercooked advisory items
-3. **Design outline** – color palette and page layout
-   - Palette inspired by Delany's dark timber pub look (site theme color `#171511`)
+3. **Design outline** – color palette and page layout ✅
+   - Palette sampled from Delany's printed menus and website (all text passes WCAG AA contrast):
+
+     | Color | Hex | Used for |
+     |---|---|---|
+     | Pub Green | `#1e4424` | Logo green – headings, main buttons |
+     | Deep Teal | `#12403a` | Dinner menu headings – item names |
+     | Brass Gold | `#7a5c28` | Lunch menu headings – section titles |
+     | Light Gold | `#c9a961` | Gold on dark backgrounds – accents |
+     | Timber | `#171511` | Website theme color – header, footer |
+     | Cream | `#f5f1e8` | Menu paper – page background |
+     | Error Red | `#a3302a` | Validation errors, sold-out labels |
+
+   - Fonts built into every computer (Georgia headings, system sans-serif body), so nothing needs the internet
+   - Five pages in one HTML file: Home (instructions), Menu, Cart, Order Summary (report), Help
+   - Sample content in the HTML (marked `SAMPLE`) shows the layout; step 4 replaces it with real data
 4. **Pages & functions**
    - Home / instructions
    - Menu (browse by category)

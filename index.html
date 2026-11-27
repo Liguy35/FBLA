@@ -3,11 +3,299 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delany's Public House</title>
+    <title>Delany's Public House – Order Online</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <h1>Welcome to Delany's</h1>
+
+    <!-- ================= HEADER + NAVIGATION ================= -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <span class="brand-name">Delany's</span>
+                <span class="brand-sub">Public House · Lakewood Ranch</span>
+            </div>
+
+            <nav class="main-nav" aria-label="Main">
+                <button class="nav-link active" data-page="home">Home</button>
+                <button class="nav-link" data-page="menu">Menu</button>
+                <button class="nav-link" data-page="cart">
+                    Cart <span class="cart-count" id="cart-count">0</span>
+                </button>
+                <button class="nav-link" data-page="summary">Order Summary</button>
+                <button class="nav-link" data-page="help">Help</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- ================= PAGE 1: HOME / INSTRUCTIONS ================= -->
+        <section class="page active" id="page-home">
+            <div class="hero">
+                <p class="eyebrow">Irish pub &amp; restaurant on Lakewood Ranch Main Street</p>
+                <h1>Welcome to Delany's</h1>
+                <p class="hero-text">Order lunch, dinner, dessert, or a kids meal in a few quick steps.</p>
+                <button class="btn btn-gold btn-large" data-page="menu">Start Your Order</button>
+            </div>
+
+            <h2 class="section-title">How to Order</h2>
+            <ol class="steps">
+                <li class="step-card">
+                    <span class="step-number">1</span>
+                    <h3>Browse the menu</h3>
+                    <p>Pick Lunch or Dinner, then look through each section.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-number">2</span>
+                    <h3>Add items</h3>
+                    <p>Choose your options and quantity, then press <strong>Add to Cart</strong>.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-number">3</span>
+                    <h3>Review your cart</h3>
+                    <p>Change quantities, remove items, and set a budget if you like.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-number">4</span>
+                    <h3>Place your order</h3>
+                    <p>Enter your name and pickup time, then see your order summary.</p>
+                </li>
+            </ol>
+
+            <p class="note">Need help? Open the <button class="link-button" data-page="help">Help</button> page at any time.</p>
+        </section>
+
+
+        <!-- ================= PAGE 2: MENU ================= -->
+        <section class="page" id="page-menu">
+            <div class="page-heading">
+                <h1>Menu</h1>
+
+                <!-- Lunch / Dinner switch -->
+                <div class="toggle" role="group" aria-label="Choose a menu">
+                    <button class="toggle-option active" data-meal="lunch">Lunch</button>
+                    <button class="toggle-option" data-meal="dinner">Dinner</button>
+                </div>
+            </div>
+
+            <!-- Section shortcuts (filled in by script.js) -->
+            <div class="section-tabs" id="section-tabs">
+                <!-- SAMPLE: replaced by script.js in step 4 -->
+                <button class="chip active">Shareable Appetizers</button>
+                <button class="chip">Soups and Salads</button>
+                <button class="chip">Main Street Handhelds</button>
+                <button class="chip">LWR Classics</button>
+                <button class="chip">The Sweet Shop</button>
+                <button class="chip">Kids Menu</button>
+            </div>
+
+            <!-- Menu items (filled in by script.js) -->
+            <div id="menu-list">
+                <!-- SAMPLE: replaced by script.js in step 4 -->
+                <h2 class="menu-section-title">Shareable Appetizers</h2>
+                <div class="item-grid">
+                    <article class="item-card">
+                        <div class="item-top">
+                            <h3 class="item-name">Classic Shrimp Cocktail</h3>
+                            <span class="item-price">$19.00</span>
+                        </div>
+                        <p class="item-desc">D.P.H. Marie Rose &amp; cocktail sauce</p>
+                        <div class="item-bottom">
+                            <span></span>
+                            <button class="btn btn-primary">Add to Cart</button>
+                        </div>
+                    </article>
+                    <article class="item-card">
+                        <div class="item-top">
+                            <h3 class="item-name">Lahinch Links Platter</h3>
+                            <span class="item-price">$28.00</span>
+                        </div>
+                        <p class="item-desc">Bangers, black pudding, white pudding, Irish sausage rolls with mustard, Irish cheddar, &amp; Branston pickle relish</p>
+                        <div class="item-bottom">
+                            <span class="badge badge-low">Only 4 left</span>
+                            <button class="btn btn-primary">Add to Cart</button>
+                        </div>
+                    </article>
+                    <article class="item-card sold-out">
+                        <div class="item-top">
+                            <h3 class="item-name">Smoked Salmon Boxty</h3>
+                            <span class="item-price">$16.00</span>
+                        </div>
+                        <p class="item-desc">Crisp potato cake, sour cream, chives &amp; caviar</p>
+                        <div class="item-bottom">
+                            <span class="badge badge-out">Sold out</span>
+                            <button class="btn btn-primary" disabled>Unavailable</button>
+                        </div>
+                    </article>
+                    <article class="item-card">
+                        <div class="item-top">
+                            <h3 class="item-name">Irish Spring Rolls</h3>
+                            <span class="item-price">$12.00</span>
+                        </div>
+                        <p class="item-desc">Served with whole grain mustard &amp; curry sauce</p>
+                        <div class="item-bottom">
+                            <span class="badge">Choose a filling</span>
+                            <button class="btn btn-primary">Add to Cart</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <p class="advisory">* Consuming raw or undercooked meats, poultry, seafood, shellfish, or eggs may increase your risk of foodborne illness.</p>
+        </section>
+
+
+        <!-- ================= PAGE 3: CART ================= -->
+        <section class="page" id="page-cart">
+            <div class="page-heading">
+                <h1>Your Cart</h1>
+            </div>
+
+            <div class="cart-layout">
+                <!-- Left: items in the cart (filled in by script.js) -->
+                <div class="panel" id="cart-items">
+                    <!-- SAMPLE: replaced by script.js in step 4 -->
+                    <div class="cart-row">
+                        <div>
+                            <h3 class="item-name">Spice Bag</h3>
+                            <p class="item-options">Irish Bangers</p>
+                        </div>
+                        <div class="qty">
+                            <button class="qty-btn" aria-label="Decrease quantity">−</button>
+                            <input class="qty-input" type="number" value="2" min="1" aria-label="Quantity">
+                            <button class="qty-btn" aria-label="Increase quantity">+</button>
+                        </div>
+                        <span class="row-price">$40.00</span>
+                        <button class="link-button danger">Remove</button>
+                    </div>
+                    <div class="cart-row">
+                        <div>
+                            <h3 class="item-name">Delany's Caesar</h3>
+                            <p class="item-options">Add: Chicken</p>
+                        </div>
+                        <div class="qty">
+                            <button class="qty-btn" aria-label="Decrease quantity">−</button>
+                            <input class="qty-input" type="number" value="1" min="1" aria-label="Quantity">
+                            <button class="qty-btn" aria-label="Increase quantity">+</button>
+                        </div>
+                        <span class="row-price">$22.00</span>
+                        <button class="link-button danger">Remove</button>
+                    </div>
+                </div>
+
+                <!-- Right: budget, totals, and checkout -->
+                <aside class="panel checkout">
+                    <label class="field">
+                        <span>Your budget (optional)</span>
+                        <input type="text" id="budget-input" placeholder="e.g. 75.00" value="75.00">
+                    </label>
+                    <div class="budget-bar"><div class="budget-fill" style="width: 83%"></div></div>
+                    <p class="hint">$62.00 of $75.00 used</p>
+
+                    <dl class="totals">
+                        <div><dt>Subtotal</dt><dd>$62.00</dd></div>
+                        <div><dt>Tax</dt><dd>—</dd></div>
+                        <div class="grand-total"><dt>Total</dt><dd>$62.00</dd></div>
+                    </dl>
+
+                    <label class="field">
+                        <span>Name for the order</span>
+                        <input type="text" id="customer-name" class="invalid">
+                    </label>
+                    <p class="error-message">Please enter your name.</p>
+                    <label class="field">
+                        <span>Pickup time</span>
+                        <input type="time" id="pickup-time">
+                    </label>
+
+                    <button class="btn btn-primary btn-block">Place Order</button>
+                </aside>
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 4: ORDER SUMMARY (REPORT) ================= -->
+        <section class="page" id="page-summary">
+            <div class="page-heading">
+                <h1>Order Summary</h1>
+            </div>
+
+            <!-- Report controls: let the user customize and analyze the report -->
+            <div class="report-controls">
+                <label class="field inline">
+                    <span>Show</span>
+                    <select id="report-filter">
+                        <option>All sections</option>
+                    </select>
+                </label>
+                <label class="field inline">
+                    <span>Sort by</span>
+                    <select id="report-sort">
+                        <option>Menu order</option>
+                        <option>Price (high to low)</option>
+                        <option>Price (low to high)</option>
+                    </select>
+                </label>
+            </div>
+
+            <!-- Receipt (filled in by script.js) -->
+            <div class="panel receipt" id="receipt">
+                <!-- SAMPLE: replaced by script.js in step 4 -->
+                <div class="receipt-head">
+                    <span class="brand-name small">Delany's</span>
+                    <p>Order #1001 · Pickup 6:30 PM · Name: Sample</p>
+                </div>
+                <table class="receipt-table">
+                    <thead>
+                        <tr><th>Item</th><th>Qty</th><th>Price</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Spice Bag <small>(Irish Bangers)</small></td><td>2</td><td>$40.00</td></tr>
+                        <tr><td>Delany's Caesar <small>(Add: Chicken)</small></td><td>1</td><td>$22.00</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="2">Total</td><td>$62.00</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 5: HELP ================= -->
+        <section class="page" id="page-help">
+            <div class="page-heading">
+                <h1>Help</h1>
+            </div>
+
+            <!-- Q&A helper (stretch goal, built in step 4) -->
+            <div class="panel">
+                <label class="field">
+                    <span>Ask a question</span>
+                    <input type="text" id="help-question" placeholder="e.g. When is the Sunday Roast available?">
+                </label>
+                <p class="hint" id="help-answer">Answers will appear here.</p>
+            </div>
+
+            <h2 class="section-title">Common Questions</h2>
+            <details class="faq">
+                <summary>How do I add an item to my order?</summary>
+                <p>Open the Menu, pick Lunch or Dinner, and press Add to Cart on any item.</p>
+            </details>
+            <details class="faq">
+                <summary>Why can't I add some items?</summary>
+                <p>Items marked Sold Out are unavailable today. Some items, like the Sunday Roast, are only served at certain times.</p>
+            </details>
+        </section>
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+        <p>Delany's Public House · 8110 Lakewood Main St, Lakewood Ranch, FL 34202 · (941) 222-1100</p>
+        <p class="disclaimer">FBLA Introduction to Programming student project. Not affiliated with or endorsed by Delany's Public House.</p>
+    </footer>
 
     <!-- Menu data must load before script.js, which uses it -->
     <script src="menu-data.js"></script>
