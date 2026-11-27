@@ -154,5 +154,5 @@ Get permission first and credit every photo in the Credits section below.
 - Sales tax rates: Florida Department of Revenue, Form DR-15DSS, Discretionary Sales Surtax Information for Calendar Year 2026 – https://floridarevenue.com/Forms_library/current/dr15dss_26.pdf
 - Menu items, descriptions, and prices: Delany's Public House printed Lunch, Dinner, and Kids menus (Executive Chef Nils Tarantik)
   - Spelling corrected from the printed menu: "Rueben" → "Reuben", "onionraita" → "onion, raita"
-- Storefront photo (`images/delanys-storefront.jpg`): Delany's Public House *(confirm the original source and permission)*
+- Storefront photo (`images/delanys-storefront.jpg`): uploaded to Google by Delany's Public House (Google Business Profile photos), used with credit for this student project
 - *(Add other photo and logo sources here as they are used.)*
