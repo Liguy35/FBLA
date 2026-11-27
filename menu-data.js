@@ -61,17 +61,22 @@ const KIDS_DRINK_CHOICE = {
 /* ---------- Menu sections, in the order they are displayed ----------
    Each item's "section" field matches one of these ids.
    Some sections have a different name at lunch and dinner (like the
-   classics), and some only appear at one meal (no name = not shown). */
+   classics), and some only appear at one meal (no name = not shown).
+   "note" is an optional line shown under the section heading. */
 
 const MENU_SECTIONS = [
     { id: "appetizers",   lunch: "Shareable Appetizers",  dinner: "Shareable Appetizers" },
     { id: "soups-salads", lunch: "Soups and Salads",      dinner: "Soups and Salads" },
-    { id: "handhelds",    lunch: "Main Street Handhelds" },
+    { id: "handhelds",    lunch: "Main Street Handhelds",
+      note: "Served with choice of hand-cut fries, Irish Tayto, or side salad" },
     { id: "classics",     lunch: "LWR Classics",          dinner: "Main Street Classics" },
     { id: "mains",                                        dinner: "LWR Mains" },
-    { id: "sunday-roast",                                 dinner: "The Sunday Roast" },
-    { id: "sweet-shop",   lunch: "The Sweet Shop",        dinner: "The Sweet Shop" },
-    { id: "kids",         lunch: "Kids Menu",             dinner: "Kids Menu" }
+    { id: "sunday-roast",                                 dinner: "The Sunday Roast",
+      note: "Available Sundays from 4:00 PM until sold out" },
+    { id: "sweet-shop",   lunch: "The Sweet Shop",        dinner: "The Sweet Shop",
+      note: "All desserts $10" },
+    { id: "kids",         lunch: "Kids Menu",             dinner: "Kids Menu",
+      note: "All kids meals $12 · For ages 12 & under · Served with a complimentary glass of Irish squash" }
 ];
 
 // Kids meals are for ages 12 and under (from the Kids menu)

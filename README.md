@@ -84,12 +84,11 @@ It must also handle real-world situations:
    - Fonts built into every computer (Georgia headings, system sans-serif body), so nothing needs the internet
    - Five pages in one HTML file: Home (instructions), Menu, Cart, Order Summary (report), Help
    - Sample content in the HTML (marked `SAMPLE`) shows the layout; step 4 replaces it with real data
-4. **Pages & functions**
-   - Home / instructions
-   - Menu (browse by category)
-   - Cart (manage order, budget, totals)
-   - Order summary / receipt (report)
-   - Help (+ Q&A helper)
+4. **Pages & functions** (built in four parts)
+   - 4a. Page navigation + menu loaded from `menu-data.js` (Lunch/Dinner switch, section shortcuts, sold-out / low-stock / schedule labels) ✅
+   - 4b. Item options, Add to Cart, and Cart page (quantities, remove, budget, totals)
+   - 4c. Place order + Order Summary report (filter and sort)
+   - 4d. Help page Q&A helper
 5. **Input validation & edge cases**
 6. **Testing** – try every invalid input and sold-out case
 7. **Final documentation & credits**

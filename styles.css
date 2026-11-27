@@ -386,6 +386,18 @@ summary:focus-visible {
     background: var(--brass-gold);
 }
 
+/* Leave room for the sticky header when jumping to a section */
+.menu-section-title {
+    scroll-margin-top: 90px;
+}
+
+.section-note {
+    margin: -0.5rem 0 1rem;
+    text-align: center;
+    font-style: italic;
+    color: var(--brass-gold);
+}
+
 .item-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
