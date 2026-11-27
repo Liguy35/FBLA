@@ -69,13 +69,16 @@ let nextLineId = 1;
 let budget = null;
 
 // Every order placed today. Each order is an object like:
-//   { number: 1001, name: "Ozan", meal: "lunch", pickupMinutes: 750,
+//   { number: 1001, name: "Ozan", meal: "lunch", pickupMinutes: 750, status: "placed",
 //     placedAt: (date and time), lines: [...cart lines], totals: {...}, budget: 75 }
 let orders = [];
 let nextOrderNumber = FIRST_ORDER_NUMBER;
 
 // Number of the order that was just placed (shows the thank-you message)
 let justPlacedOrderNumber = null;
+
+// Number of the order waiting for "Are you sure?" before it is cancelled
+let cancelConfirmOrder = null;
 
 // The menu item currently open in the options window
 let dialogItem = null;
@@ -937,7 +940,8 @@ function placeOrder() {
         placedAt: new Date(),
         lines: cart.map(line => ({ ...line })),   // copy each line
         totals: calculateTotals(),
-        budget: budget
+        budget: budget,
+        status: "placed"     // becomes "cancelled" if the customer cancels
     };
     orders.push(order);
     nextOrderNumber++;
@@ -974,7 +978,8 @@ function populateReportControls(selectedOrder) {
     let html = "";
     for (let i = orders.length - 1; i >= 0; i--) {
         const order = orders[i];
-        html += `<option value="${order.number}">Order #${order.number} – ${escapeHtml(order.name)}</option>`;
+        const cancelledNote = order.status === "cancelled" ? " (cancelled)" : "";
+        html += `<option value="${order.number}">Order #${order.number} – ${escapeHtml(order.name)}${cancelledNote}</option>`;
     }
     if (orders.length > 1) {
         html += `<option value="all">All orders today (staff view)</option>`;
@@ -1012,10 +1017,11 @@ function getSectionLabel(section) {
     return [...new Set(names)].join(" / ");
 }
 
-// The orders included in a report: one order, or all of them
+// The orders included in a report: one order, or all of them.
+// Cancelled orders are left out of the staff view's sales numbers.
 function getReportOrders(selection) {
     if (selection === "all") {
-        return orders;
+        return orders.filter(order => order.status !== "cancelled");
     }
     return orders.filter(order => String(order.number) === selection);
 }
@@ -1107,6 +1113,11 @@ function renderReport() {
     const isAllOrders = selection === "all";
     const reportOrders = getReportOrders(selection);
 
+    if (reportOrders.length === 0) {
+        reportElement.innerHTML = `<div class="panel empty-cart"><p>Every order today has been cancelled, so there are no sales to show.</p></div>`;
+        return;
+    }
+
     // Every line in the report, then only the ones that match the filter
     const allLines = getReportLines(selection);
     const shownLines = sortReportLines(
@@ -1129,7 +1140,8 @@ function renderReport() {
 
     // Thank-you message right after an order is placed
     const order = reportOrders[0];
-    if (!isAllOrders && order.number === justPlacedOrderNumber) {
+    const isCancelled = !isAllOrders && order.status === "cancelled";
+    if (!isAllOrders && !isCancelled && order.number === justPlacedOrderNumber) {
         html += `
             <div class="confirmation">
                 <h2>Thank you, ${escapeHtml(order.name)}!</h2>
@@ -1141,9 +1153,13 @@ function renderReport() {
     // Report heading
     html += `<div class="panel receipt"><div class="receipt-head"><span class="brand-name small">Delany's</span>`;
     if (isAllOrders) {
-        html += `<h2>All Orders Today</h2><p>${orders.length} orders · Staff view</p>`;
+        const cancelledCount = orders.length - reportOrders.length;
+        const cancelledText = cancelledCount > 0 ? ` · ${cancelledCount} cancelled (not counted)` : "";
+        const orderWord = reportOrders.length === 1 ? "order" : "orders";
+        html += `<h2>All Orders Today</h2><p>${reportOrders.length} ${orderWord} · Staff view${cancelledText}</p>`;
     } else {
-        html += `<h2>Order #${order.number}</h2>
+        const statusBadge = isCancelled ? ` <span class="badge badge-out">Cancelled</span>` : "";
+        html += `<h2>Order #${order.number}${statusBadge}</h2>
                  <p>Name: ${escapeHtml(order.name)} · ${capitalize(order.meal)} ·
                     Pickup ${formatClock(order.pickupMinutes)} · Placed ${formatClock(minutesOfDay(order.placedAt))}</p>`;
     }
@@ -1225,11 +1241,42 @@ function renderReport() {
     }
     html += `</div>`;
 
+    // Buttons under a single order: start a new one, or cancel this one
     if (!isAllOrders) {
+        html += `<div class="report-buttons">`;
         html += `<button class="btn btn-primary" data-page="menu">Start a New Order</button>`;
+        if (!isCancelled && cancelConfirmOrder === order.number) {
+            html += `<p class="cancel-question">Cancel order #${order.number}? This can't be undone.</p>
+                     <button class="btn btn-danger" data-confirm-cancel="${order.number}">Yes, Cancel Order</button>
+                     <button class="btn btn-secondary" data-keep-order>Keep Order</button>`;
+        } else if (!isCancelled) {
+            html += `<button class="btn btn-secondary" data-cancel-order="${order.number}">Cancel This Order</button>`;
+        }
+        html += `</div>`;
     }
 
     reportElement.innerHTML = html;
+}
+
+// Cancels a placed order and puts its items back in stock
+function cancelOrder(orderNumber) {
+    const order = orders.find(o => o.number === orderNumber);
+    if (!order || order.status === "cancelled") {
+        return;
+    }
+    order.status = "cancelled";
+    for (const line of order.lines) {
+        findItemById(line.itemId).stock += line.quantity;
+    }
+
+    cancelConfirmOrder = null;
+    if (justPlacedOrderNumber === orderNumber) {
+        justPlacedOrderNumber = null;
+    }
+    renderMenu();
+    populateReportControls(String(orderNumber));
+    renderReport();
+    showToast(`Order #${orderNumber} was cancelled. Its items are back in stock.`);
 }
 
 
@@ -1428,6 +1475,12 @@ const HELP_TOPICS = [
         actions: () => [{ label: "Go to Cart", page: "cart" }]
     },
     {
+        id: "cancel", faq: "Can I cancel an order?",
+        keywords: ["cancel", "cancelled", "refund", "undo"],
+        answer: () => "Yes. Open the Order Summary, choose your order, and press Cancel This Order. You'll be asked to confirm, and the items go back in stock.",
+        actions: () => orders.length > 0 ? [{ label: "View Order Summary", page: "summary" }] : []
+    },
+    {
         id: "limit", faq: null,
         keywords: ["limit", "many", "large", "big", "group"],
         answer: () => `You can order up to ${MAX_PER_ITEM} of any one item online, as long as there's enough in stock. ` +
@@ -1437,10 +1490,12 @@ const HELP_TOPICS = [
         id: "summary", faq: "Where do I see my order after I place it?",
         keywords: ["summary", "after", "placed", "history", "number"],
         answer: () => {
-            let text = "After you place an order, the Order Summary page shows your receipt. You can filter it, sort it, and print it.";
+            let text = "After you place an order, the Order Summary page shows your receipt. You can filter it, sort it, print it, or cancel the order.";
             if (orders.length > 0) {
                 const last = orders[orders.length - 1];
-                text += ` Your latest order is #${last.number} for ${last.name}, ready at ${formatClock(last.pickupMinutes)}.`;
+                text += last.status === "cancelled"
+                    ? ` Your latest order, #${last.number}, was cancelled.`
+                    : ` Your latest order is #${last.number} for ${last.name}, ready at ${formatClock(last.pickupMinutes)}.`;
             }
             return text;
         },
@@ -2207,6 +2262,25 @@ document.addEventListener("click", event => {
     }
 });
 
+// Cancel-order buttons on the Order Summary page
+document.getElementById("report").addEventListener("click", event => {
+    const cancelButton = event.target.closest("[data-cancel-order]");
+    if (cancelButton) {
+        cancelConfirmOrder = Number(cancelButton.dataset.cancelOrder);   // ask "Are you sure?" first
+        renderReport();
+        return;
+    }
+    const confirmButton = event.target.closest("[data-confirm-cancel]");
+    if (confirmButton) {
+        cancelOrder(Number(confirmButton.dataset.confirmCancel));
+        return;
+    }
+    if (event.target.closest("[data-keep-order]")) {
+        cancelConfirmOrder = null;
+        renderReport();
+    }
+});
+
 // Buttons inside the options window
 document.getElementById("dialog-add").addEventListener("click", confirmAddToCart);
 document.getElementById("dialog-cancel").addEventListener("click", closeItemDialog);
@@ -2254,6 +2328,7 @@ document.getElementById("pickup-time").addEventListener("input", event => {
 
 // Report controls
 document.getElementById("report-order").addEventListener("change", () => {
+    cancelConfirmOrder = null;
     populateFilterOptions();
     renderReport();
 });

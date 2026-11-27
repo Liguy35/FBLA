@@ -10,6 +10,27 @@ The site is written in plain HTML, CSS, and JavaScript. It doesn't use any libra
 This is a student project. It is not connected to or endorsed by Delany's Public House.
 
 
+## How It Fits the Topic
+
+The topic asks for a digital ordering system for a local business that lets customers browse, place and manage orders, calculate totals, and review their order, while handling unavailable items, inventory limits, invalid entries, and budgets.
+
+| The topic asks for | Where it is in our program |
+|---|---|
+| Browse products | Menu page with Lunch and Dinner menus, section buttons, and the Help search |
+| Place orders | Options window, Cart, and Place Order |
+| Manage orders | Change quantities or remove items in the Cart, and cancel a placed order on the Order Summary page |
+| Calculate totals | Subtotal, 7% sales tax, and total in the Cart and on the receipt |
+| Review order information | Order Summary receipt with filters, sorting, a chart, and printing |
+| Unavailable items | Sold-out labels, and the Sunday Roast is locked outside Sundays after 4 PM |
+| Inventory limits | Stock counts that go down with each order and back up when an order is cancelled |
+| Invalid entries | Checks on every input, listed in the Testing section |
+| Budget constraints | Budget bar, over-budget warnings, and orders over budget are blocked |
+
+**How it helps customers:** they can see the whole menu and prices any time, know what's sold out before ordering, stay within a budget, and pick a pickup time.
+
+**How it helps Delany's run better:** orders come in complete, stock updates by itself so the kitchen doesn't sell what it doesn't have, pickup times stay inside kitchen hours, and the staff report shows the day's sales, average order, and top seller. The Home page explains this to customers too, under "Why Order Online?"
+
+
 ## How to Use the Program
 
 1. Download or clone this repository and open `index.html` in a web browser (Chrome, Edge, Safari, or Firefox). Nothing needs to be installed.
@@ -18,7 +39,7 @@ This is a student project. It is not connected to or endorsed by Delany's Public
 4. Press **Add to Cart** on an item. A window opens where you pick any required options (like the protein for the Spice Bag), add-ons, and how many you want. The price updates as you choose.
 5. Open the **Cart** to change quantities or remove items. You can type a budget, and a bar shows how much of it you've used.
 6. Enter a name and a pickup time for today, then press **Place Order**.
-7. The **Order Summary** page shows your receipt. You can filter it by menu section, sort it, and print it. After two or more orders, pick "All orders today" to see the staff report.
+7. The **Order Summary** page shows your receipt. You can filter it by menu section, sort it, and print it. To cancel the order, press **Cancel This Order** and confirm. After two or more orders, pick "All orders today" to see the staff report.
 8. If you get stuck, open **Help**. You can read the common questions or type your own question, like "how much is the fish and chips?" or "is the Sunday Roast available?"
 
 
@@ -46,6 +67,7 @@ This is a student project. It is not connected to or endorsed by Delany's Public
 - Chart of spending by menu section
 - Staff view for all orders today: total sales, average order, and top seller
 - Print button that prints only the receipt
+- Cancel an order (with an "Are you sure?" step). Its items go back in stock, and it no longer counts in the staff report.
 
 **Help**
 - 15 common questions. Some answers use live data, like which items are sold out right now.
@@ -79,7 +101,7 @@ Answers use live data, like what's sold out right now, the cart total, and how m
 | `styles.css` | Colors, fonts, and layout, including phone-sized screens and printing |
 | `menu-data.js` | The menu: items, prices, sections, options, and stock counts. It only stores data. |
 | `script.js` | All of the program logic, split into numbered sections with comments |
-| `images/` | Photos used on the site |
+| `images/` | Photos of Delany's: the storefront (Home), the dining room (Home), and a menu on a table (Menu page) |
 
 `script.js` is organized in this order: settings, helper functions, input validation, item availability, page navigation, menu page, item options window, cart, totals and budget, checkout, order summary report, help page, pop-up messages, and event listeners.
 
@@ -145,6 +167,10 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Q&A: Add to Cart button on a dinner item while viewing lunch | Switched to dinner and opened the item | Yes |
 | Enter key adds to cart, Escape closes the options window | Worked | Yes |
 | Phone-sized screen | Every page fit without scrolling sideways | Yes |
+| Cancel an order, press Keep Order, then cancel and confirm | Asked first, then marked the order Cancelled | Yes |
+| Order all 4 Lahinch Platters, then cancel that order | Went from "Sold out" back to "Only 4 left" | Yes |
+| Staff view with one cancelled order | Left the cancelled order out of sales and said "1 cancelled (not counted)" | Yes |
+| Spelling check of every word on the site | No spelling errors | Yes |
 
 ### Bugs we found and fixed
 
@@ -175,5 +201,6 @@ None. Everything is written in plain HTML, CSS, and JavaScript without templates
 - Irish word explanations in the Q&A helper: rewritten in our own words from "The Craictionary" glossary on Delany's printed menu
 - Address, phone number, kitchen hours, and website colors: Delany's Public House website, https://delanyspublichouse.com/
 - Storefront photo (`images/delanys-storefront.jpg`): uploaded to Google by Delany's Public House on its Google Business Profile
+- Dining room and menu table photos (`images/delanys-dining-room.jpg`, `images/delanys-menu-table.jpg`): Delany's Public House
 - Sales tax rates: Florida Department of Revenue, Form DR-15DSS, Discretionary Sales Surtax Information for Calendar Year 2026, https://floridarevenue.com/Forms_library/current/dr15dss_26.pdf
 - Development help: Claude, an AI assistant made by Anthropic, helped write and test parts of the code and this README. We reviewed, tested, and can explain all of it.
