@@ -38,6 +38,9 @@ const MAX_PER_ITEM = 20;
 // Highest budget a customer can enter
 const MAX_BUDGET = 10000;
 
+// Longest name allowed on an order
+const NAME_MAX_LENGTH = 40;
+
 // Kitchen hours, from delanyspublichouse.com: open 11 AM, kitchen serves until 11 PM
 const KITCHEN_OPEN_HOUR = 11;
 const KITCHEN_CLOSE_HOUR = 23;
@@ -187,9 +190,25 @@ function validateQuantity(text, maxAllowed, limitReason) {
     return "";
 }
 
+// Tidies up a dollar amount the way people often type it, so it can be checked:
+//   "$ 50" -> "50"    "1,000.50" -> "1000.50"    ".50" -> "0.50"    "50." -> "50"
+function cleanMoneyText(text) {
+    let cleaned = text.trim().replace(/^\$\s*/, "");
+    if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(cleaned)) {
+        cleaned = cleaned.replace(/,/g, "");      // only commas in the right places
+    }
+    if (/^\.\d{1,2}$/.test(cleaned)) {
+        cleaned = "0" + cleaned;
+    }
+    if (/^\d+\.$/.test(cleaned)) {
+        cleaned = cleaned.slice(0, -1);
+    }
+    return cleaned;
+}
+
 // Checks the budget typed by the customer. A blank budget is allowed.
 function validateBudget(text) {
-    const trimmed = text.trim().replace(/^\$/, "");   // allow "$50" as well as "50"
+    const trimmed = cleanMoneyText(text);
 
     if (trimmed === "") {
         return "";
@@ -222,6 +241,9 @@ function validateName(text) {
     }
     if (trimmed.length < 2) {
         return "Please enter at least 2 letters.";
+    }
+    if (trimmed.length > NAME_MAX_LENGTH) {
+        return `Please keep the name to ${NAME_MAX_LENGTH} characters or fewer.`;
     }
     return "";
 }
@@ -595,6 +617,9 @@ function updateDialogTotal() {
 
 // Runs when "Add to Cart" is pressed inside the options window
 function confirmAddToCart() {
+    if (!dialogItem) {
+        return;   // the window isn't open
+    }
     const errorElement = document.getElementById("dialog-error");
     const quantityInput = document.getElementById("dialog-qty");
     const selections = readDialogSelections();
@@ -673,7 +698,10 @@ function changeQuantity(lineId, newQuantityText) {
     const limit = getOrderLimit(item, lineId);
     const errorElement = document.getElementById("cart-error");
 
-    const quantityError = validateQuantity(String(newQuantityText), limit.remaining, limit.message);
+    let quantityError = validateQuantity(String(newQuantityText), limit.remaining, limit.message);
+    if (String(newQuantityText).trim() === "0") {
+        quantityError = "Quantity must be at least 1. To take an item out, press Remove.";
+    }
     if (quantityError) {
         setError(errorElement, null, quantityError);
         renderCart(false);   // put the old number back, keep the message
@@ -821,7 +849,7 @@ function updateBudget() {
         return;   // keep the last good budget until the input is fixed
     }
 
-    const cleaned = input.value.trim().replace(/^\$/, "");
+    const cleaned = cleanMoneyText(input.value);
     budget = cleaned === "" ? null : Number(cleaned);
     updateTotals();
 }

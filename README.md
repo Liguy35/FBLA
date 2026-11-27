@@ -104,10 +104,84 @@ It must also handle real-world situations:
        e.g. "shepards pie"), scores help topics by keywords, and answers with live data
        (prices, stock, Sunday Roast hours, cart total). If it isn't sure, it says so and suggests questions.
    - Storefront photo added to the Home page
-5. **Input validation & edge cases**
-6. **Testing** – try every invalid input and sold-out case
+5. **Input validation & edge cases** ✅
+6. **Testing** – try every invalid input and sold-out case ✅ (see Testing below)
 7. **Final documentation & credits**
 8. **Presentation prep** – script, practice runs, offline backup
+
+---
+
+## Testing
+
+Every feature was tested in Google Chrome at laptop size (1200 px) and phone size (390 px).
+All tests passed with no errors in the browser console.
+
+### Input validation tests
+
+| Where | Input | Expected result | Pass |
+|---|---|---|---|
+| Item quantity | *(blank)* | "Please enter a quantity." | ✅ |
+| Item quantity | `abc`, `1.5`, `-2`, `2e1`, `+2` | "Quantity must be a whole number, like 1, 2, or 3." | ✅ |
+| Item quantity | `0` | "Quantity must be at least 1." | ✅ |
+| Item quantity | `99` | "Online orders are limited to 20 of one item." | ✅ |
+| Item quantity | `5` Lahinch Platters (4 in stock) | "Sorry, only 4 Lahinch Links Platter left today." | ✅ |
+| Item quantity | ` 2 ` (spaces) | Accepted as 2 | ✅ |
+| Required choice | Spice Bag with no protein picked | "Please choose a protein." | ✅ |
+| Kids meal | Age box not checked | "Kids meals are for ages 12 and under. Please confirm to continue." | ✅ |
+| Cart quantity | `0` | "Quantity must be at least 1. To take an item out, press Remove." | ✅ |
+| Cart quantity | `abc` | Error shown, old number put back | ✅ |
+| Lunch + dinner | Add a dinner item to a lunch cart | "An order can be lunch or dinner, not both." | ✅ |
+| Budget | `abc`, `12.345`, `5e2` | "Enter the budget as a dollar amount, like 50 or 50.00." | ✅ |
+| Budget | `0` | "Your budget must be more than $0." | ✅ |
+| Budget | `10000.01` | "Please enter a budget under $10,000.00." | ✅ |
+| Budget | `$100`, `$ 50`, `1,000.50`, `.50` | Accepted | ✅ |
+| Budget | Total over budget | Red bar, warning, and Place Order blocked | ✅ |
+| Budget | Total exactly equal to budget | Allowed ("$0.00 left") | ✅ |
+| Name | *(blank)* or spaces only | "Please enter a name for the order." | ✅ |
+| Name | `A` | "Please enter at least 2 letters." | ✅ |
+| Name | `Ozan123`, `<script>`, `--` | "Names can only use letters, spaces, apostrophes ('), periods, and hyphens (-)." | ✅ |
+| Name | `José`, `O'Brien`, `Mary-Jane`, `Dr. Smith` | Accepted | ✅ |
+| Name | 41+ characters | "Please keep the name to 40 characters or fewer." | ✅ |
+| Pickup time | *(blank)* | "Please choose a pickup time." | ✅ |
+| Pickup time | 9:30 AM or 11:30 PM | "Pickup must be during kitchen hours, 11:00 AM – 11:00 PM." | ✅ |
+| Pickup time | 12:10 PM when it's 12:00 PM | "Please allow 20 minutes… The earliest pickup is 12:20 PM." | ✅ |
+| Pickup time | Ordering at 10:45 PM | "The kitchen is closed for online orders for the rest of today." | ✅ |
+| Place order | Empty cart | "Your cart is empty. Add something from the menu first." | ✅ |
+| Help question | *(blank)* / `???` | "Type a question first." / "Please use words in your question." | ✅ |
+| Help question | Text with HTML tags | Shown as plain text, never run as code | ✅ |
+
+### Feature tests
+
+| Test | Expected result | Pass |
+|---|---|---|
+| Sunday Roast on Saturday / Sunday 3 PM / Sunday 5 PM | Unavailable / Unavailable / Can be ordered | ✅ |
+| Order 3 of 4 Lahinch Platters, then 1 more | Label changes to "Only 1 left", then "Sold out" | ✅ |
+| Totals: Spice Bag (Bangers) ×3, Caesar + Chicken, Lahinch ×4, kids meal | $206.00 + $14.42 tax = $220.42 | ✅ |
+| Totals: 3 soft serves at $3.50 | $10.50 + $0.74 tax = $11.24 | ✅ |
+| Report filter / 5 sort options / print | Rows and notes update correctly | ✅ |
+| "All orders today" staff view, 2 orders | 10 items, $246.10 total, $123.05 average, top seller shown | ✅ |
+| Q&A: "fish and chips cost?", "$ for fish & chips" | "Fish & Chips is $22.00." | ✅ |
+| Q&A: "shepards pie price" (typo) | "Shepherd's Pie is $24.00." | ✅ |
+| Q&A: "price of chicken" (unclear) | Asks which of 4 chicken dishes | ✅ |
+| Q&A: "do you sell pizza" | Says it isn't sure and suggests questions | ✅ |
+| Keyboard: Enter adds to cart, Escape closes the options window | Works | ✅ |
+| Phone size (390 px) | Every page fits with no sideways scrolling | ✅ |
+
+### Bugs found by testing (and fixed)
+
+- "Added to cart" message crashed because the item was cleared when the window closed
+- Q&A matched "fish and **chips**" to "Pork **Chop**" and "budget **work**" to "**Pork**" (typo matching was too loose)
+- Q&A couldn't decide between Shepherd's Pie and the kids Mini Shepherd's Pie
+- A name longer than 40 characters could be pasted in and the order went through
+- Common ways of typing money (`1,000`, `$ 50`, `.50`) were rejected as budgets
+- A hidden pop-up message peeked out at the bottom of the page
+
+### Known limitations
+
+- Orders and stock are kept only while the page is open; refreshing the page starts over
+- Stock numbers are sample data for the demo, not Delany's real inventory
+- Lunch and dinner hours are not posted by Delany's, so the customer picks the menu
+- Pickup is same-day only
 
 ---
 
