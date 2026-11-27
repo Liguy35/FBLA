@@ -221,6 +221,16 @@ summary:focus-visible {
     background: var(--cream);
 }
 
+.btn-secondary {
+    background: var(--cream);
+    color: var(--pub-green);
+    border: 2px solid var(--pub-green);
+}
+
+.btn-secondary:hover {
+    background: var(--paper);
+}
+
 .btn:disabled {
     background: var(--border);
     color: var(--text-muted);
@@ -639,6 +649,162 @@ input.invalid {
     font-size: 1.25rem;
     font-weight: bold;
     color: var(--pub-green);
+}
+
+
+.cart-meal {
+    margin: 0 0 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brass-gold);
+}
+
+.cart-meal:empty {
+    display: none;
+}
+
+.cart-row .error-message {
+    margin: 0;
+}
+
+.qty-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.empty-cart {
+    text-align: center;
+    padding: 2rem 0;
+    color: var(--text-muted);
+}
+
+.empty-cart p {
+    margin: 0 0 1rem;
+}
+
+/* The checkout error message sits right under its field */
+.checkout .error-message {
+    margin-top: -0.5rem;
+}
+
+
+/* ---------- 9b. Item options window ---------- */
+.item-dialog {
+    width: min(520px, 92vw);
+    max-height: 90vh;
+    border: none;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    background: var(--paper);
+    color: var(--text);
+    box-shadow: 0 10px 40px rgba(23, 21, 17, 0.35);
+}
+
+.item-dialog::backdrop {
+    background: rgba(23, 21, 17, 0.6);
+}
+
+.dialog-price {
+    font-family: var(--font-heading);
+    font-weight: bold;
+    margin: 0 0 0.25rem;
+}
+
+.dialog-desc {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+}
+
+.option-group {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    margin: 0 0 1rem;
+}
+
+.option-group legend {
+    font-weight: 600;
+    padding: 0 0.35rem;
+}
+
+.option-group legend small {
+    font-weight: normal;
+    color: var(--text-muted);
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0;
+    cursor: pointer;
+}
+
+.option input {
+    width: auto;
+    margin: 0;
+    accent-color: var(--pub-green);
+}
+
+.option-extra {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.dialog-qty {
+    max-width: 8rem;
+}
+
+.dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+}
+
+.dialog-total {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--pub-green);
+}
+
+.dialog-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+
+/* ---------- 9c. Pop-up message (toast) ---------- */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translate(-50%, 150%);
+    max-width: min(560px, 92vw);
+    padding: 0.8rem 1.2rem;
+    border-radius: var(--radius);
+    background: var(--pub-green);
+    color: var(--cream);
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(23, 21, 17, 0.3);
+    transition: transform 0.25s ease;
+    z-index: 20;
+}
+
+.toast.show {
+    transform: translate(-50%, 0);
+}
+
+.toast.error {
+    background: var(--error);
+    color: #fff;
 }
 
 

@@ -86,7 +86,10 @@ It must also handle real-world situations:
    - Sample content in the HTML (marked `SAMPLE`) shows the layout; step 4 replaces it with real data
 4. **Pages & functions** (built in four parts)
    - 4a. Page navigation + menu loaded from `menu-data.js` (Lunch/Dinner switch, section shortcuts, sold-out / low-stock / schedule labels) ✅
-   - 4b. Item options, Add to Cart, and Cart page (quantities, remove, budget, totals)
+   - 4b. Item options, Add to Cart, and Cart page (quantities, remove, budget, totals) ✅
+     - Sales tax 7%: 6% Florida + 1% Manatee County surtax (Florida Dept. of Revenue, Form DR-15DSS, 2026)
+     - Input checks: required choices, whole-number quantities, stock limits, 20-per-item limit,
+       kids meals ages 12 & under, budget format, one meal (lunch or dinner) per order, over-budget warning
    - 4c. Place order + Order Summary report (filter and sort)
    - 4d. Help page Q&A helper
 5. **Input validation & edge cases**
@@ -135,6 +138,7 @@ Get permission first and credit every photo in the Credits section below.
 ## Credits
 
 - Business information: Delany's Public House official website – https://delanyspublichouse.com/
+- Sales tax rates: Florida Department of Revenue, Form DR-15DSS, Discretionary Sales Surtax Information for Calendar Year 2026 – https://floridarevenue.com/Forms_library/current/dr15dss_26.pdf
 - Menu items, descriptions, and prices: Delany's Public House printed Lunch, Dinner, and Kids menus (Executive Chef Nils Tarantik)
   - Spelling corrected from the printed menu: "Rueben" → "Reuben", "onionraita" → "onion, raita"
 - *(Add photo and logo sources here as they are used.)*

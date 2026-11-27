@@ -97,62 +97,39 @@
 
             <div class="cart-layout">
                 <!-- Left: items in the cart (filled in by script.js) -->
-                <div class="panel" id="cart-items">
-                    <!-- SAMPLE: replaced by script.js in step 4 -->
-                    <div class="cart-row">
-                        <div>
-                            <h3 class="item-name">Spice Bag</h3>
-                            <p class="item-options">Irish Bangers</p>
-                        </div>
-                        <div class="qty">
-                            <button class="qty-btn" aria-label="Decrease quantity">−</button>
-                            <input class="qty-input" type="number" value="2" min="1" aria-label="Quantity">
-                            <button class="qty-btn" aria-label="Increase quantity">+</button>
-                        </div>
-                        <span class="row-price">$40.00</span>
-                        <button class="link-button danger">Remove</button>
-                    </div>
-                    <div class="cart-row">
-                        <div>
-                            <h3 class="item-name">Delany's Caesar</h3>
-                            <p class="item-options">Add: Chicken</p>
-                        </div>
-                        <div class="qty">
-                            <button class="qty-btn" aria-label="Decrease quantity">−</button>
-                            <input class="qty-input" type="number" value="1" min="1" aria-label="Quantity">
-                            <button class="qty-btn" aria-label="Increase quantity">+</button>
-                        </div>
-                        <span class="row-price">$22.00</span>
-                        <button class="link-button danger">Remove</button>
-                    </div>
+                <div class="panel">
+                    <p class="cart-meal" id="cart-meal"></p>
+                    <div id="cart-items"></div>
+                    <p class="error-message" id="cart-error" hidden></p>
                 </div>
 
                 <!-- Right: budget, totals, and checkout -->
                 <aside class="panel checkout">
                     <label class="field">
                         <span>Your budget (optional)</span>
-                        <input type="text" id="budget-input" placeholder="e.g. 75.00" value="75.00">
+                        <input type="text" id="budget-input" placeholder="e.g. 75.00" inputmode="decimal">
                     </label>
-                    <div class="budget-bar"><div class="budget-fill" style="width: 83%"></div></div>
-                    <p class="hint">$62.00 of $75.00 used</p>
+                    <p class="error-message" id="budget-error" hidden></p>
+                    <div class="budget-bar" id="budget-bar" hidden><div class="budget-fill" id="budget-fill"></div></div>
+                    <p class="hint" id="budget-status">Set a budget to keep track of your spending.</p>
 
                     <dl class="totals">
-                        <div><dt>Subtotal</dt><dd>$62.00</dd></div>
-                        <div><dt>Tax</dt><dd>—</dd></div>
-                        <div class="grand-total"><dt>Total</dt><dd>$62.00</dd></div>
+                        <div><dt>Subtotal</dt><dd id="subtotal">$0.00</dd></div>
+                        <div><dt>Sales tax (7%)</dt><dd id="tax">$0.00</dd></div>
+                        <div class="grand-total"><dt>Total</dt><dd id="total">$0.00</dd></div>
                     </dl>
 
+                    <!-- Checkout fields are connected in part 4c -->
                     <label class="field">
                         <span>Name for the order</span>
-                        <input type="text" id="customer-name" class="invalid">
+                        <input type="text" id="customer-name">
                     </label>
-                    <p class="error-message">Please enter your name.</p>
                     <label class="field">
                         <span>Pickup time</span>
                         <input type="time" id="pickup-time">
                     </label>
 
-                    <button class="btn btn-primary btn-block">Place Order</button>
+                    <button class="btn btn-primary btn-block" id="place-order">Place Order</button>
                 </aside>
             </div>
         </section>
@@ -232,6 +209,24 @@
         </section>
 
     </main>
+
+
+    <!-- ================= ITEM OPTIONS WINDOW ================= -->
+    <!-- Opens when "Add to Cart" is pressed (filled in by script.js) -->
+    <dialog class="item-dialog" id="item-dialog" aria-labelledby="dialog-title">
+        <div id="dialog-body"></div>
+        <p class="error-message" id="dialog-error" hidden></p>
+        <div class="dialog-footer">
+            <span class="dialog-total" id="dialog-total"></span>
+            <div class="dialog-buttons">
+                <button class="btn btn-secondary" id="dialog-cancel">Cancel</button>
+                <button class="btn btn-primary" id="dialog-add">Add to Cart</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Short pop-up messages, e.g. "Added to cart" -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
     <!-- ================= FOOTER ================= -->

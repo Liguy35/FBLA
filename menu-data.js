@@ -24,6 +24,7 @@
      advisory    – (optional) true if the item carries the menu's
                    raw/undercooked food warning (marked * on the menu).
      schedule    – (optional) extra time limits beyond lunch/dinner.
+     kidsOnly    – (optional) true for kids meals (ages 12 & under only).
    ========================================================================== */
 
 
@@ -511,7 +512,8 @@ const MENU_ITEMS = [
         section: "kids",
         price: { lunch: 12, dinner: 12 },
         stock: 30,
-        choices: [KIDS_DRINK_CHOICE]
+        choices: [KIDS_DRINK_CHOICE],
+        kidsOnly: true
     },
     {
         id: "kids-sliders",
@@ -520,7 +522,8 @@ const MENU_ITEMS = [
         section: "kids",
         price: { lunch: 12, dinner: 12 },
         stock: 30,
-        choices: [KIDS_DRINK_CHOICE]
+        choices: [KIDS_DRINK_CHOICE],
+        kidsOnly: true
     },
     {
         id: "kids-mac",
@@ -529,7 +532,8 @@ const MENU_ITEMS = [
         section: "kids",
         price: { lunch: 12, dinner: 12 },
         stock: 30,
-        choices: [KIDS_DRINK_CHOICE]
+        choices: [KIDS_DRINK_CHOICE],
+        kidsOnly: true
     },
     {
         id: "kids-grilled-cheese",
@@ -538,7 +542,8 @@ const MENU_ITEMS = [
         section: "kids",
         price: { lunch: 12, dinner: 12 },
         stock: 30,
-        choices: [KIDS_DRINK_CHOICE]
+        choices: [KIDS_DRINK_CHOICE],
+        kidsOnly: true
     },
     {
         id: "kids-shepherds-pie",
@@ -547,7 +552,8 @@ const MENU_ITEMS = [
         section: "kids",
         price: { lunch: 12, dinner: 12 },
         stock: 20,
-        choices: [KIDS_DRINK_CHOICE]
+        choices: [KIDS_DRINK_CHOICE],
+        kidsOnly: true
     },
     {
         id: "kids-bangers-mash",
@@ -556,7 +562,8 @@ const MENU_ITEMS = [
         section: "kids",
         price: { lunch: 12, dinner: 12 },
         stock: 20,
-        choices: [KIDS_DRINK_CHOICE]
+        choices: [KIDS_DRINK_CHOICE],
+        kidsOnly: true
     },
     {
         id: "soft-serve",
