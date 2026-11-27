@@ -1,16 +1,120 @@
-# FBLA
-  Create basic design outline that can be used for future
-    
-    -need color pallete
-    
-    -need pages and function
-  
-  Use CSS, HTML, and JavaScript for all design elements and functionality
-  
-  Get pictures to use from the business
-    
-    -food
-    
-    -staff
-    
-    -inside the restaurant
+# FBLA – Delany's Digital Ordering System
+
+**Event:** FBLA Introduction to Programming (2026–2027)
+**Topic:** Local Business Digital Ordering System
+**Business:** Delany's Public House – Irish pub & restaurant, 8110 Lakewood Main St, Lakewood Ranch, FL 34202
+**Built with:** HTML, CSS, and JavaScript only (no external libraries, so it runs offline)
+
+> This is a student project for FBLA. It is not affiliated with or endorsed by Delany's Public House.
+
+---
+
+## Project Goal
+
+Build a digital ordering system for Delany's that lets customers:
+
+- Browse the menu (Lunch, Dinner, Drinks, Bar, Kids)
+- Place and manage orders (add, change quantity, remove)
+- Calculate purchase totals (subtotal, tax, total)
+- Review order information (order summary / receipt)
+
+It must also handle real-world situations:
+
+- Unavailable / sold-out items
+- Inventory limits (can't order more than is in stock)
+- Invalid entries (blank, negative, non-numeric, or unreasonable quantities)
+- Customer budget constraints (warn when the order goes over the customer's budget)
+
+**Judges' question to answer:** How does the system improve the customer experience while helping Delany's operate more efficiently?
+
+---
+
+## Rubric Checklist (130 points total)
+
+### Code Quality (20)
+- [ ] Comments throughout the code that help judges follow along (10)
+- [ ] Modular code: small functions with clear names, e.g. `addToCart()`, `calculateTotal()` (10)
+
+### User Experience (25)
+- [ ] Clear on-screen instructions for how to order (10)
+- [ ] Easy navigation between pages + interactive help menu, no spelling errors (10)
+  - [ ] Stretch goal: "intelligent" feature such as an interactive Q&A helper
+- [ ] Input validation: correct format AND makes sense (5)
+
+### Functionality (25)
+- [ ] Program addresses every part of the topic, explained in the instructions (10)
+- [ ] Presentable report: order summary/receipt the user can customize or analyze (10)
+- [ ] Data storage: menu and cart stored in arrays/objects, sensible variable scope (5)
+
+### Documentation (20)
+- [ ] This README explains how to use the program
+- [ ] Source code included and organized
+- [ ] List of templates/libraries used
+- [ ] Credit for all outside resources (images, logos, menu info)
+
+### Presentation (40)
+- [ ] 7-minute presentation flows logically; every team member speaks (10)
+- [ ] Confidence, body language, eye contact, voice projection (10)
+- [ ] Prepared answers for 3-minute Q&A (10)
+- [ ] Follow event guidelines: max 3 devices, no projector in prelims, no external speakers, no food for judges, links/QR codes shown but not clicked (10)
+
+---
+
+## Build Plan
+
+1. **Project plan** – this README, name fixed to "Delany's" ✅
+2. **Menu data** – items, prices, categories, and stock counts in `script.js`
+3. **Design outline** – color palette and page layout
+   - Palette inspired by Delany's dark timber pub look (site theme color `#171511`)
+4. **Pages & functions**
+   - Home / instructions
+   - Menu (browse by category)
+   - Cart (manage order, budget, totals)
+   - Order summary / receipt (report)
+   - Help (+ Q&A helper)
+5. **Input validation & edge cases**
+6. **Testing** – try every invalid input and sold-out case
+7. **Final documentation & credits**
+8. **Presentation prep** – script, practice runs, offline backup
+
+---
+
+## Pictures to Get from the Business
+
+- Food
+- Staff
+- Inside the restaurant
+
+Get permission first and credit every photo in the Credits section below.
+
+---
+
+## How to Use the Program
+
+*(To be written once the program is built.)*
+
+1. Open `index.html` in any web browser (no internet needed).
+
+---
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Page structure |
+| `styles.css` | Colors, layout, and design |
+| `script.js` | Menu data and all ordering logic |
+| `README.md` | Project plan and documentation |
+
+---
+
+## Templates & Libraries Used
+
+- None. All code is written from scratch in HTML, CSS, and JavaScript.
+
+---
+
+## Credits
+
+- Business information: Delany's Public House official website – https://delanyspublichouse.com/
+- *(Add photo, logo, and menu sources here as they are used.)*
