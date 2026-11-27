@@ -63,7 +63,11 @@ It must also handle real-world situations:
 ## Build Plan
 
 1. **Project plan** – this README, name fixed to "Delany's" ✅
-2. **Menu data** – items, prices, categories, and stock counts in `script.js`
+2. **Menu data** – items, prices, sections, options, and stock counts in `menu-data.js` ✅
+   - Lunch, Dinner, Sweet Shop, and Kids menus (46 items)
+   - Drinks menu left out on purpose: it is all alcohol, which a student ordering system should not sell
+   - Stock counts are sample numbers for the demo (one item sold out, a few low) – not real inventory
+   - Real-world rules stored in the data: Sunday Roast only Sundays from 4:00 PM, kids meals for ages 12 & under, raw/undercooked advisory items
 3. **Design outline** – color palette and page layout
    - Palette inspired by Delany's dark timber pub look (site theme color `#171511`)
 4. **Pages & functions**
@@ -103,7 +107,8 @@ Get permission first and credit every photo in the Credits section below.
 |---|---|
 | `index.html` | Page structure |
 | `styles.css` | Colors, layout, and design |
-| `script.js` | Menu data and all ordering logic |
+| `menu-data.js` | Menu items, prices, options, and stock (data only) |
+| `script.js` | All ordering logic |
 | `README.md` | Project plan and documentation |
 
 ---
@@ -117,4 +122,6 @@ Get permission first and credit every photo in the Credits section below.
 ## Credits
 
 - Business information: Delany's Public House official website – https://delanyspublichouse.com/
-- *(Add photo, logo, and menu sources here as they are used.)*
+- Menu items, descriptions, and prices: Delany's Public House printed Lunch, Dinner, and Kids menus (Executive Chef Nils Tarantik)
+  - Spelling corrected from the printed menu: "Rueben" → "Reuben", "onionraita" → "onion, raita"
+- *(Add photo and logo sources here as they are used.)*
