@@ -380,7 +380,7 @@ function showPage(pageName) {
     if (pageName === "help") {
         renderFaq();   // refresh live answers
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });   // new pages start at the top right away
 }
 
 
@@ -819,7 +819,17 @@ function updateCartCount() {
     for (const line of cart) {
         count += line.quantity;
     }
-    document.getElementById("cart-count").textContent = count;
+    const badge = document.getElementById("cart-count");
+    const changed = badge.textContent !== String(count);
+    badge.textContent = count;
+
+    // Make the number "pop" when it changes. Removing the class and reading
+    // offsetWidth makes the browser restart the animation each time.
+    if (changed) {
+        badge.classList.remove("pop");
+        void badge.offsetWidth;
+        badge.classList.add("pop");
+    }
 }
 
 

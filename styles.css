@@ -1239,6 +1239,113 @@ input.invalid {
 }
 
 
+/* ---------- 12b. Motion (small animations that make the site feel smooth) ----------
+   Every animation is short (0.15-0.3 seconds) so the site never feels slow.
+   Section 15 turns them all off for people who ask their computer to reduce motion. */
+
+/* A page fades and slides up a little when it opens */
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.page.active {
+    animation: page-in 0.25s ease-out;
+}
+
+/* Buttons and chips: smooth color changes, and a small "press" when clicked */
+.btn,
+.chip,
+.nav-link,
+.toggle-option,
+.qty-btn,
+.link-button {
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+                transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.btn:active:not(:disabled),
+.chip:active,
+.qty-btn:active:not(:disabled),
+.toggle-option:active {
+    transform: scale(0.96);
+}
+
+.chip:hover {
+    border-color: var(--brass-gold);
+}
+
+/* Menu cards and help topics lift slightly when the mouse is over them */
+.item-card,
+.step-card,
+.faq {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.item-card:not(.sold-out):hover,
+.step-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(23, 21, 17, 0.12);
+}
+
+/* The options window fades and grows in; its dark background fades in */
+@keyframes dialog-in {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes backdrop-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.item-dialog[open] {
+    animation: dialog-in 0.2s ease-out;
+}
+
+.item-dialog[open]::backdrop {
+    animation: backdrop-in 0.2s ease-out;
+}
+
+/* The number on the Cart button "pops" when it changes */
+@keyframes count-pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.45); }
+    100% { transform: scale(1); }
+}
+
+.cart-count.pop {
+    animation: count-pop 0.35s ease-out;
+}
+
+/* Bars slide to their new size */
+.budget-fill,
+.breakdown-fill {
+    transition: width 0.35s ease, background-color 0.2s ease;
+}
+
+/* New help answers and the thank-you message fade in */
+.answer-bubble,
+.confirmation {
+    animation: page-in 0.25s ease-out;
+}
+
+/* Error messages fade in instead of popping */
+@keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.error-message:not([hidden]) {
+    animation: fade-in 0.2s ease-out;
+}
+
+/* Scroll smoothly when jumping to a menu section */
+html {
+    scroll-behavior: smooth;
+}
+
+
 /* ---------- 13. Printing (only the report is printed) ---------- */
 @media print {
     .site-header,
@@ -1290,5 +1397,20 @@ input.invalid {
 
     .breakdown-row {
         grid-template-columns: 7rem 1fr 5rem;
+    }
+}
+
+
+/* ---------- 15. Reduced motion ----------
+   Some people turn on "reduce motion" in their computer settings because
+   animations make them dizzy. For them, every animation is switched off. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    .item-dialog::backdrop {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
     }
 }

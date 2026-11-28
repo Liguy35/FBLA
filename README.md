@@ -71,6 +71,10 @@ The topic asks for a digital ordering system for a local business that lets cust
 - Print button that prints only the receipt
 - Cancel an order (with an "Are you sure?" step). Its items go back in stock, and it no longer counts in the staff report.
 
+**Look and feel**
+- Short animations (0.15 to 0.3 seconds): pages fade in, the options window grows in, buttons press in when clicked, cards lift on hover, the cart number pops, and bars slide to their new size
+- All animations turn off for people who set "reduce motion" on their computer
+
 **Help**
 - 15 common questions. Some answers use live data, like which items are sold out right now.
 - A question box that answers questions typed in your own words, with buttons to act on the answer (explained below)
@@ -174,6 +178,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Order all 4 Lahinch Platters, then cancel that order | Went from "Sold out" back to "Only 4 left" | Yes |
 | Staff view with one cancelled order | Left the cancelled order out of sales and said "1 cancelled (not counted)" | Yes |
 | Spelling check of every word on the site | No spelling errors | Yes |
+| Animations with normal settings, then with "reduce motion" turned on | Animations play, then all of them are off | Yes |
 | $20 budget: Shrimp Cocktail ($19, $20.33 with tax) | Labeled "Over budget by $0.33" | Yes |
 | $20 budget, add Jambon ($12.84 with tax) | Menu shows $7.16 left, and Fries change to "Over budget by $3.54" | Yes |
 | "Only show items that fit" with a $20 budget | Shows 27 of 36 lunch items, hiding sold-out and over-budget ones | Yes |
