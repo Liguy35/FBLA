@@ -194,6 +194,13 @@
         <section class="page" id="page-summary">
             <div class="page-heading">
                 <h1>Order Summary</h1>
+                <!-- Staff tool: start the demo over with a clean slate -->
+                <button class="btn btn-secondary btn-small" id="reset-demo">Reset Demo Data</button>
+            </div>
+            <div class="panel reset-confirm" id="reset-confirm" hidden>
+                <p>Reset everything? This empties the cart, deletes all of today's orders, clears the budget, and puts all stock back to the starting amounts. It can't be undone.</p>
+                <button class="btn btn-danger btn-small" id="reset-yes">Yes, Reset</button>
+                <button class="btn btn-secondary btn-small" id="reset-no">Keep My Data</button>
             </div>
 
             <!-- Report controls: let the user customize and analyze the report -->

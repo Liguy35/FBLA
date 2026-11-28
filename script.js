@@ -14,6 +14,7 @@
       7. Item options window (choices, add-ons, quantity)
       8. Cart (add, change quantity, remove)
       9. Totals & budget
+     9b. Saving & loading (keeps everything after a page refresh)
      10. Checkout (name, pickup time, place order)
      11. Order summary report (filter, sort, analyze, print)
      12. Help page (common questions + Q&A helper)
@@ -398,6 +399,7 @@ function switchMeal(meal) {
     });
 
     renderMenu();
+    saveState();
 }
 
 // Builds the HTML for one item card
@@ -873,6 +875,10 @@ function calculateTotals() {
 
 // Shows the totals and the budget bar on the cart page
 function updateTotals() {
+    // Every change to the cart, the budget, or the orders ends up here, so this
+    // is where the program saves (see section 9b)
+    saveState();
+
     const totals = calculateTotals();
     document.getElementById("subtotal").textContent = formatMoney(totals.subtotal);
     document.getElementById("tax").textContent = formatMoney(totals.tax);
@@ -957,6 +963,139 @@ function warnIfOverBudget() {
         const over = roundMoney(totals.total - budget);
         showToast(`Heads up: your order is now ${formatMoney(over)} over your ${formatMoney(budget)} budget.`, "error");
     }
+}
+
+
+/* ---------- 9b. Saving & loading ----------
+   The browser's localStorage keeps data on this computer, even after the
+   page is refreshed or closed. It works offline and needs no libraries.
+   Everything is saved as one JSON text under one key. Saved data is only
+   for today: on a new day the site starts fresh, like a restaurant's stock. */
+
+const STORAGE_KEY = "delanys-ordering-v1";
+
+// The starting stock for every item, copied before any saved data is loaded,
+// so "Reset Demo Data" can put it back
+const STARTING_STOCK = {};
+for (const item of MENU_ITEMS) {
+    STARTING_STOCK[item.id] = item.stock;
+}
+
+// Today's date as text, e.g. "2026-11-28" (local time)
+function getTodayText() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
+}
+
+// Saves everything that should survive a page refresh
+function saveState() {
+    const stock = {};
+    for (const item of MENU_ITEMS) {
+        stock[item.id] = item.stock;
+    }
+    const state = {
+        date: getTodayText(),
+        currentMeal: currentMeal,
+        cart: cart,
+        nextLineId: nextLineId,
+        budget: budget,
+        orders: orders,          // dates become text when saved; loadState turns them back
+        nextOrderNumber: nextOrderNumber,
+        stock: stock
+    };
+    // Some browsers block storage (for example private windows). The site
+    // still works there; it just won't remember anything after a refresh.
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+        // Saving isn't possible here, so keep going without it
+    }
+}
+
+// Loads saved data, if there is any from today.
+// Returns true if something was loaded.
+function loadState() {
+    let state;
+    try {
+        state = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    } catch (error) {
+        return false;   // storage blocked, or the saved text was damaged
+    }
+
+    // Nothing saved, saved data from another day, or data that doesn't look right
+    const looksRight = state && Array.isArray(state.cart) && Array.isArray(state.orders) &&
+        typeof state.stock === "object" && state.stock !== null;
+    if (!looksRight || state.date !== getTodayText()) {
+        return false;
+    }
+
+    // Only keep cart lines and order lines for items that are still on the menu
+    const onMenu = line => findItemById(line.itemId) !== undefined;
+
+    currentMeal = state.currentMeal === "dinner" ? "dinner" : "lunch";
+    cart = state.cart.filter(onMenu);
+    nextLineId = Number(state.nextLineId) || 1;
+    budget = typeof state.budget === "number" ? state.budget : null;
+    orders = state.orders.map(order => ({
+        ...order,
+        placedAt: new Date(order.placedAt),     // text back into a Date
+        lines: order.lines.filter(onMenu)
+    }));
+    nextOrderNumber = Number(state.nextOrderNumber) || FIRST_ORDER_NUMBER;
+    for (const item of MENU_ITEMS) {
+        if (Number.isInteger(state.stock[item.id]) && state.stock[item.id] >= 0) {
+            item.stock = state.stock[item.id];
+        }
+    }
+
+    // Show the saved budget in both budget boxes
+    if (budget !== null) {
+        document.getElementById("budget-input").value = budget;
+        document.getElementById("menu-budget-input").value = budget;
+    }
+    return true;
+}
+
+// "Reset Demo Data": clears the cart, all orders, and the budget,
+// and puts every item back to its starting stock
+function resetDemo() {
+    try {
+        localStorage.removeItem(STORAGE_KEY);
+    } catch (error) {
+        // Nothing saved to remove
+    }
+
+    for (const item of MENU_ITEMS) {
+        item.stock = STARTING_STOCK[item.id];
+    }
+    cart = [];
+    nextLineId = 1;
+    orders = [];
+    nextOrderNumber = FIRST_ORDER_NUMBER;
+    budget = null;
+    justPlacedOrderNumber = null;
+    cancelConfirmOrder = null;
+    lastHelpItems = [];
+    showOnlyAffordable = false;
+
+    // Clear the boxes, checkboxes, and messages on every page
+    for (const id of ["budget-input", "menu-budget-input", "customer-name", "pickup-time", "help-question"]) {
+        document.getElementById(id).value = "";
+    }
+    document.getElementById("fits-only").checked = false;
+    document.getElementById("help-answer").innerHTML = "";
+    for (const id of ["budget-error", "menu-budget-error", "name-error", "pickup-error", "checkout-error", "cart-error"]) {
+        setError(document.getElementById(id), null, "");
+    }
+    document.getElementById("reset-confirm").hidden = true;
+
+    switchMeal("lunch");
+    renderCart();
+    populateReportControls();
+    renderReport();
+    showToast("Demo data reset: empty cart, no orders, and all stock restored.");
 }
 
 
@@ -1367,6 +1506,7 @@ function cancelOrder(orderNumber) {
         justPlacedOrderNumber = null;
     }
     renderMenu();
+    saveState();
     populateReportControls(String(orderNumber));
     renderReport();
     showToast(`Order #${orderNumber} was cancelled. Its items are back in stock.`);
@@ -1572,6 +1712,12 @@ const HELP_TOPICS = [
         keywords: ["cancel", "cancelled", "refund", "undo"],
         answer: () => "Yes. Open the Order Summary, choose your order, and press Cancel This Order. You'll be asked to confirm, and the items go back in stock.",
         actions: () => orders.length > 0 ? [{ label: "View Order Summary", page: "summary" }] : []
+    },
+    {
+        id: "saved", faq: "Will I lose my order if I refresh the page?",
+        keywords: ["refresh", "reload", "saved", "save", "lose", "lost", "close"],
+        answer: () => "No. Your cart, budget, and orders are saved on this computer as you go, so they come back after a refresh. " +
+            "Saved data lasts for today; the site starts fresh each new day."
     },
     {
         id: "limit", faq: null,
@@ -2392,6 +2538,15 @@ document.addEventListener("click", event => {
     }
 });
 
+// "Reset Demo Data" asks first, then resets
+document.getElementById("reset-demo").addEventListener("click", () => {
+    document.getElementById("reset-confirm").hidden = false;
+});
+document.getElementById("reset-yes").addEventListener("click", resetDemo);
+document.getElementById("reset-no").addEventListener("click", () => {
+    document.getElementById("reset-confirm").hidden = true;
+});
+
 // Cancel-order buttons on the Order Summary page
 document.getElementById("report").addEventListener("click", event => {
     const cancelButton = event.target.closest("[data-cancel-order]");
@@ -2507,8 +2662,14 @@ document.addEventListener("click", event => {
 
 
 /* ---------- 15. Start the program ---------- */
+
+// Load anything saved earlier today BEFORE drawing, so the first save
+// doesn't overwrite it with an empty cart
+const restored = loadState();
+
 switchMeal(currentMeal);
 renderCart();
+populateReportControls();
 renderReport();
 renderFaq();
 document.getElementById("help-examples").innerHTML = buildExampleChips();
@@ -2516,3 +2677,8 @@ updatePickupHint();
 
 // Keep the earliest pickup time up to date every minute
 setInterval(updatePickupHint, 60 * 1000);
+
+// Let the customer know their cart came back after a refresh
+if (restored && cart.length > 0) {
+    showToast("Welcome back! Your cart was saved.");
+}

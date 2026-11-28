@@ -40,7 +40,8 @@ The topic asks for a digital ordering system for a local business that lets cust
 5. Open the **Cart** to change quantities or remove items. You can type a budget, and a bar shows how much of it you've used.
 6. Enter a name and a pickup time for today, then press **Place Order**.
 7. The **Order Summary** page shows your receipt. You can filter it by menu section, sort it, and print it. To cancel the order, press **Cancel This Order** and confirm. After two or more orders, pick "All orders today" to see the staff report.
-8. If you get stuck, open **Help**. You can read the common questions or type your own question, like "how much is the fish and chips?" or "is the Sunday Roast available?"
+8. Everything is saved as you go, so refreshing the page doesn't lose your cart or orders. To start over (for example before a demo), press **Reset Demo Data** on the Order Summary page.
+9. If you get stuck, open **Help**. You can read the common questions or type your own question, like "how much is the fish and chips?" or "is the Sunday Roast available?"
 
 
 ## Features
@@ -70,6 +71,12 @@ The topic asks for a digital ordering system for a local business that lets cust
 - Staff view for all orders today: total sales, average order, and top seller
 - Print button that prints only the receipt
 - Cancel an order (with an "Are you sure?" step). Its items go back in stock, and it no longer counts in the staff report.
+
+**Saving**
+- The cart, budget, menu choice, orders, and stock are saved in the browser's `localStorage` after every change, so a page refresh doesn't lose anything
+- Saved data only lasts for the day it was made; on a new day the site starts fresh, the way a restaurant's daily stock would
+- A **Reset Demo Data** button (with an "Are you sure?" step) clears everything and puts stock back to the starting amounts
+- If a browser blocks storage, the site still works; it just doesn't save
 
 **Look and feel**
 - Short animations (0.15 to 0.3 seconds): pages fade in, the options window grows in, buttons press in when clicked, cards lift on hover, the cart number pops, and bars slide to their new size
@@ -110,7 +117,7 @@ Answers use live data, like what's sold out right now, the cart total, and how m
 | `script.js` | All of the program logic, split into numbered sections with comments |
 | `images/` | Photos of Delany's: the storefront (Home), the dining room (Home), and a menu on a table (Menu page) |
 
-`script.js` is organized in this order: settings, helper functions, input validation, item availability, page navigation, menu page, item options window, cart, totals and budget, checkout, order summary report, help page, pop-up messages, and event listeners.
+`script.js` is organized in this order: settings, helper functions, input validation, item availability, page navigation, menu page, item options window, cart, totals and budget, saving and loading, checkout, order summary report, help page, pop-up messages, and event listeners.
 
 The colors come from Delany's printed menus and website: pub green (`#1e4424`), deep teal (`#12403a`), brass gold (`#7a5c28`), dark timber (`#171511`), and cream (`#f5f1e8`). All text colors meet WCAG AA contrast guidelines.
 
@@ -179,6 +186,11 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Staff view with one cancelled order | Left the cancelled order out of sales and said "1 cancelled (not counted)" | Yes |
 | Spelling check of every word on the site | No spelling errors | Yes |
 | Animations with normal settings, then with "reduce motion" turned on | Animations play, then all of them are off | Yes |
+| Refresh with 2 orders (1 cancelled), a dinner cart, an $80 budget, and lowered stock | Everything came back exactly the same, with a "Welcome back" message | Yes |
+| Reset Demo Data, press Keep My Data, then reset for real and refresh | Asked first, then cleared everything, and stayed cleared | Yes |
+| Open the site the next day | Started fresh with full stock | Yes |
+| Damaged saved data, or saved data with an item that isn't on the menu | Ignored safely and started fresh | Yes |
+| Browser that blocks storage | Site still works, just without saving | Yes |
 | $20 budget: Shrimp Cocktail ($19, $20.33 with tax) | Labeled "Over budget by $0.33" | Yes |
 | $20 budget, add Jambon ($12.84 with tax) | Menu shows $7.16 left, and Fries change to "Over budget by $3.54" | Yes |
 | "Only show items that fit" with a $20 budget | Shows 27 of 36 lunch items, hiding sold-out and over-budget ones | Yes |
@@ -199,7 +211,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 
 ### Known limitations
 
-- Orders and stock only last while the page is open. Refreshing the page starts over.
+- Saved data stays on the one computer and browser where it was made. It isn't shared between devices, since there's no server.
 - Stock numbers are made up for the demo. They aren't Delany's real inventory.
 - Delany's doesn't post when lunch ends and dinner starts, so the customer picks the menu.
 - Pickup is for today only.
