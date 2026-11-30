@@ -136,14 +136,29 @@ Answers use live data, like what's sold out right now, the cart total, and how m
 
 | File | What it does |
 |---|---|
-| `index.html` | The structure of all seven pages: Home, Menu, Cart, Order Summary, Help, Events & Music, and Reservations |
+| `index.html` | The structure of all seven pages: Home, Menu, Cart, Order Summary, Reservations, Events & Music, and Help |
 | `styles.css` | Colors, fonts, and layout, including phone-sized screens and printing |
 | `menu-data.js` | The menu: items, prices, sections, options, and stock counts. It only stores data. |
 | `events-data.js` | Delany's events and the live music lineup: names, dates or weekly days, times, descriptions, links, and who is playing when. It only stores data. |
-| `script.js` | All of the program logic, split into numbered sections with comments |
 | `images/` | Photos of Delany's: the storefront (Home), the dining room (Home), and a menu on a table (Menu page) |
 
-`script.js` is organized in this order: settings, helper functions, input validation, item availability, page navigation, menu page, item options window, cart, totals and budget, saving and loading, checkout, order summary report, help page, events page, reservations page, pop-up messages, and event listeners.
+The program logic is split into one file per feature in the `js/` folder. `index.html` loads them in this order, because each file can use what the files before it created:
+
+| File | What it does |
+|---|---|
+| `js/settings.js` | Every rule in one place (tax rate, stock limits, kitchen hours, reservation rules) and the variables that hold the program's current state |
+| `js/helpers.js` | Small tools used everywhere: formatting money and times, making text safe for HTML, error and pop-up messages |
+| `js/validation.js` | Checks for everything a customer types: quantities, budgets, names, and pickup times |
+| `js/navigation.js` | Shows one page at a time and highlights the top bar |
+| `js/menu.js` | Whether each item can be ordered right now, and drawing the Menu page |
+| `js/cart.js` | The options window, the cart, totals, sales tax, and the budget |
+| `js/storage.js` | Saving to and loading from `localStorage`, and Reset Demo Data |
+| `js/checkout.js` | The pickup time list and placing an order |
+| `js/report.js` | The Order Summary report: filters, sorting, chart, staff view, printing, and cancelling |
+| `js/help.js` | Common questions and the Q&A helper |
+| `js/events.js` | The Events & Music page and the live music lineup |
+| `js/reservations.js` | Booking and cancelling table reservations |
+| `js/main.js` | Connects every button to its function and starts the program (loads last) |
 
 The colors come from Delany's printed menus and website: pub green (`#1e4424`), deep teal (`#12403a`), brass gold (`#7a5c28`), dark timber (`#171511`), and cream (`#f5f1e8`). All text colors meet WCAG AA contrast guidelines.
 

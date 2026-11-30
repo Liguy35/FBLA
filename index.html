@@ -134,10 +134,10 @@
                 <p class="error-message" id="menu-budget-error" hidden></p>
             </div>
 
-            <!-- Section shortcuts (filled in by script.js) -->
+            <!-- Section shortcuts (filled in by js/menu.js) -->
             <div class="section-tabs" id="section-tabs"></div>
 
-            <!-- Menu items (filled in by script.js) -->
+            <!-- Menu items (filled in by js/menu.js) -->
             <div id="menu-list"></div>
 
             <p class="advisory">* Consuming raw or undercooked meats, poultry, seafood, shellfish, or eggs may increase your risk of foodborne illness.</p>
@@ -153,7 +153,7 @@
             </div>
 
             <div class="cart-layout">
-                <!-- Left: items in the cart (filled in by script.js) -->
+                <!-- Left: items in the cart (filled in by js/cart.js) -->
                 <div class="panel">
                     <p class="cart-meal" id="cart-meal"></p>
                     <div id="cart-items"></div>
@@ -184,7 +184,7 @@
 
                     <label class="field">
                         <span>Pickup time (today)</span>
-                        <!-- Only allowed times are listed (filled in by script.js) -->
+                        <!-- Only allowed times are listed (filled in by js/checkout.js) -->
                         <select id="pickup-time"></select>
                     </label>
                     <p class="error-message" id="pickup-error" hidden></p>
@@ -227,7 +227,7 @@
                 <button class="btn btn-secondary" id="print-report">Print</button>
             </div>
 
-            <!-- The report itself (filled in by script.js) -->
+            <!-- The report itself (filled in by js/report.js) -->
             <div id="report"></div>
         </section>
 
@@ -255,7 +255,7 @@
             </form>
 
             <h2 class="section-title">Common Questions</h2>
-            <!-- Questions and answers filled in by script.js -->
+            <!-- Questions and answers filled in by js/help.js -->
             <div id="faq-list"></div>
         </section>
 
@@ -265,10 +265,10 @@
                 <h1>Events &amp; Music</h1>
             </div>
             <p class="page-intro">What's happening at Delany's. Events marked <strong>Today</strong> are on right now or later today.</p>
-            <!-- Event cards (filled in by script.js from events-data.js) -->
+            <!-- Event cards (filled in by js/events.js from events-data.js) -->
             <div class="events-grid" id="events-list"></div>
 
-            <!-- Live music lineup: who is playing and when (filled in by script.js from events-data.js) -->
+            <!-- Live music lineup: who is playing and when (filled in by js/events.js from events-data.js) -->
             <section class="panel music-lineup" id="music-lineup" aria-labelledby="music-lineup-title">
                 <h2 class="panel-title" id="music-lineup-title">Live Music Lineup</h2>
                 <div id="music-list"></div>
@@ -302,7 +302,7 @@
 
                     <div class="field">
                         <span>Time</span>
-                        <!-- Time buttons (filled in by script.js) -->
+                        <!-- Time buttons (filled in by js/reservations.js) -->
                         <div class="time-grid" id="reserve-times"></div>
                     </div>
                     <p class="error-message" id="reserve-time-error" hidden></p>
@@ -329,7 +329,7 @@
                     <p class="hint reserve-note">This is a demo for our FBLA project, so it doesn't send anything to Delany's. To book a real table, call (941) 222-1100 or use Resy.</p>
                 </form>
 
-                <!-- Right: confirmation and the list of reservations (filled in by script.js) -->
+                <!-- Right: confirmation and the list of reservations (filled in by js/reservations.js) -->
                 <aside>
                     <div id="reserve-confirmation"></div>
                     <div class="panel">
@@ -345,7 +345,7 @@
 
 
     <!-- ================= ITEM OPTIONS WINDOW ================= -->
-    <!-- Opens when "Add to Cart" is pressed (filled in by script.js) -->
+    <!-- Opens when "Add to Cart" is pressed (filled in by js/cart.js) -->
     <dialog class="item-dialog" id="item-dialog" aria-labelledby="dialog-title">
         <div id="dialog-body"></div>
         <p class="error-message" id="dialog-error" hidden></p>
@@ -378,9 +378,23 @@
         </div>
     </footer>
 
-    <!-- Data files must load before script.js, which uses them -->
+    <!-- Data files load first, then the program files in the js/ folder.
+         Order matters: each file can use what the files above it created,
+         and main.js loads last because it connects everything and starts the program. -->
     <script src="menu-data.js"></script>
     <script src="events-data.js"></script>
-    <script src="script.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/helpers.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/checkout.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/help.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/reservations.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
    Source: Delany's Public House website, https://delanyspublichouse.com/
    (checked November 30, 2026). Descriptions are in our own words.
 
-   This file only STORES data. script.js draws the Events & Music page.
+   This file only STORES data. js/events.js draws the Events & Music page.
 
    How each event is stored:
      id          – unique text id
@@ -101,7 +101,7 @@ const EVENTS = [
    --------------------------------------------------------------------------
    Source: https://delanyspublichouse.com/music/ (checked November 30, 2026;
    the page's lineup covers November 2026 through January 2027).
-   Shows are listed in date order. script.js leaves out shows whose date has
+   Shows are listed in date order. js/events.js leaves out shows whose date has
    passed, so old entries can stay here until you want to clean them up.
    ========================================================================== */
 

@@ -4,7 +4,7 @@
    Source: Delany's Public House printed Lunch, Dinner, and Kids menus
            (see Credits in README.md).
 
-   This file only STORES data. All ordering logic lives in script.js.
+   This file only STORES data. All ordering logic lives in the js/ folder.
 
    How each menu item is stored:
      id          – unique text id used by the program (never shown to users)
