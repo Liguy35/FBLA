@@ -67,7 +67,7 @@ const EVENTS = [
         type: "ongoing",
         description: "Delany's hosts live music several nights a week. See the Live Music Lineup below for who is playing and when.",
         link: "https://delanyspublichouse.com/music/",
-        keywords: ["music", "band", "musician", "concert", "lineup", "singer"]
+        keywords: ["music", "band", "musician", "concert", "lineup", "singer", "playing", "play", "performer", "performing", "gig"]
     },
     {
         id: "football",
