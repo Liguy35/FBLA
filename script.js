@@ -1088,6 +1088,7 @@ function saveState() {
 // and shouldn't be cleared when a new day starts
 const RESERVATIONS_KEY = "delanys-reservations-v1";
 
+// Saves every reservation and the next reservation number
 function saveReservations() {
     try {
         localStorage.setItem(RESERVATIONS_KEY, JSON.stringify({
