@@ -161,6 +161,20 @@ summary:focus-visible {
     font-weight: 600;
 }
 
+/* The Reservations button gets a gold outline so it stands out in the bar */
+.nav-reserve {
+    border: 2px solid var(--gold-light);
+}
+
+.nav-reserve:hover {
+    background: var(--gold-light);
+    color: var(--timber);
+}
+
+.nav-reserve.active {
+    border-color: var(--cream);
+}
+
 .cart-count {
     display: inline-block;
     min-width: 1.5em;
