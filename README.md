@@ -78,6 +78,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 - Delany's events from its website: Lunch with Santa, Survey Says Mondays, the Sunday Roast, live music, football and live sports, the Murder Mystery Dinner, and private events
 - Each event shows **Today**, **Tomorrow**, or how many days away it is, worked out from today's date
 - One-time events disappear after their date passes
+- A **Live Music Lineup** list below the event cards shows who is playing and when (date, artist, and times), in date order. Shows that have already happened disappear, and a show happening today is marked **Today**.
 - The Sunday Roast card has a **See on menu** button that opens it on the dinner menu
 - The Help box answers event questions like "When is Lunch with Santa?" and "Is there live music?"
 
@@ -133,7 +134,7 @@ Answers use live data, like what's sold out right now, the cart total, and how m
 | `index.html` | The structure of all seven pages: Home, Menu, Cart, Order Summary, Help, Events & Music, and Reservations |
 | `styles.css` | Colors, fonts, and layout, including phone-sized screens and printing |
 | `menu-data.js` | The menu: items, prices, sections, options, and stock counts. It only stores data. |
-| `events-data.js` | Delany's events: names, dates or weekly days, times, descriptions, and links. It only stores data. |
+| `events-data.js` | Delany's events and the live music lineup: names, dates or weekly days, times, descriptions, links, and who is playing when. It only stores data. |
 | `script.js` | All of the program logic, split into numbered sections with comments |
 | `images/` | Photos of Delany's: the storefront (Home), the dining room (Home), and a menu on a table (Menu page) |
 
@@ -250,7 +251,8 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 ### Known limitations
 
 - Reservations are a demo: they're saved only in this browser and aren't sent to Delany's. The table layout (13 tables) and booking rules (90-minute tables, 11:00 AM to 10:00 PM, up to 8 people, 30 days ahead) are our own sample settings, since Delany's doesn't publish them.
-- Event details were copied from Delany's home page on November 30, 2026. They don't update on their own, so new events have to be added to `events-data.js` by hand. The live music lineup and Murder Mystery dates aren't listed on the home page, so those cards point to Delany's website.
+- Event details were copied from Delany's home page on November 30, 2026. They don't update on their own, so new events have to be added to `events-data.js` by hand. The Murder Mystery dates aren't listed on the home page, so that card points to Delany's website.
+- The Live Music Lineup was copied from Delany's music page on November 30, 2026 and covers shows through January 9, 2027. Delany's says its lineup can change, so new or changed shows have to be updated in `MUSIC_LINEUP` in `events-data.js` by hand.
 - Saved data stays on the one computer and browser where it was made. It isn't shared between devices, since there's no server.
 - Stock numbers are made up for the demo. They aren't Delany's real inventory.
 - Delany's doesn't post when lunch ends and dinner starts, so the customer picks the menu.
@@ -266,6 +268,7 @@ None. Everything is written in plain HTML, CSS, and JavaScript without templates
 
 - Menu items, descriptions, and prices: Delany's Public House printed Lunch, Dinner, and Kids menus. We fixed two spelling errors from the printed menu ("Rueben" to "Reuben" and "onionraita" to "onion, raita").
 - Events and music (`events-data.js`): Delany's Public House website, https://delanyspublichouse.com/, checked November 30, 2026, with descriptions in our own words
+- Live music lineup (`MUSIC_LINEUP` in `events-data.js`): Delany's Public House music page, https://delanyspublichouse.com/music/, checked November 30, 2026
 - Irish word explanations in the Q&A helper: rewritten in our own words from "The Craictionary" glossary on Delany's printed menu
 - Address, phone number, kitchen hours, and website colors: Delany's Public House website, https://delanyspublichouse.com/
 - Storefront photo (`images/delanys-storefront.jpg`): uploaded to Google by Delany's Public House on its Google Business Profile

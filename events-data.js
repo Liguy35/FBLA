@@ -19,6 +19,12 @@
      link        – the event's page on Delany's website
      menuSection – (optional) menu section to open with "See on menu"
      keywords    – words the Help page's Q&A uses to recognize questions about this event
+
+   Live music shows are stored separately, in MUSIC_LINEUP at the bottom of this file:
+     date    – the show's date as "YYYY-MM-DD"
+     artist  – who is playing
+     time    – start time as text, e.g. "8:00 PM"
+     endTime – end time as text
    ========================================================================== */
 
 const EVENTS = [
@@ -87,4 +93,33 @@ const EVENTS = [
         link: "https://delanyspublichouse.com/private-events/",
         keywords: ["private", "party", "birthday", "host", "rent"]
     }
+];
+
+
+/* ==========================================================================
+   Live music lineup – who is playing at Delany's and when
+   --------------------------------------------------------------------------
+   Source: https://delanyspublichouse.com/music/ (checked November 30, 2026;
+   the page's lineup covers November 2026 through January 2027).
+   Shows are listed in date order. script.js leaves out shows whose date has
+   passed, so old entries can stay here until you want to clean them up.
+   ========================================================================== */
+
+const MUSIC_LINEUP = [
+    { date: "2026-11-25", artist: "ShannonSide",       time: "7:00 PM", endTime: "10:00 PM" },
+    { date: "2026-11-27", artist: "Fresh Air Brakes",  time: "8:00 PM", endTime: "11:00 PM" },
+    { date: "2026-11-28", artist: "One Night Band",    time: "8:00 PM", endTime: "11:00 PM" },
+    { date: "2026-11-29", artist: "ShannonSide",       time: "5:00 PM", endTime: "8:00 PM" },
+    { date: "2026-12-03", artist: "Zack Pomerleau",    time: "7:00 PM", endTime: "10:00 PM" },
+    { date: "2026-12-04", artist: "Paddy'O Furniture", time: "8:00 PM", endTime: "11:00 PM" },
+    { date: "2026-12-06", artist: "ShannonSide",       time: "4:00 PM", endTime: "7:00 PM" },
+    { date: "2026-12-10", artist: "Damon Earlewine",   time: "7:00 PM", endTime: "10:00 PM" },
+    { date: "2026-12-11", artist: "Paul Duffy",        time: "8:00 PM", endTime: "11:00 PM" },
+    { date: "2026-12-12", artist: "Clovers Revenge",   time: "8:00 PM", endTime: "11:00 PM" },
+    { date: "2026-12-16", artist: "Paul Duffy",        time: "7:00 PM", endTime: "10:00 PM" },
+    { date: "2026-12-18", artist: "Jessie Daniels",    time: "8:00 PM", endTime: "11:00 PM" },
+    { date: "2026-12-19", artist: "John Amo Doyle",    time: "8:00 PM", endTime: "11:00 PM" },
+    { date: "2026-12-24", artist: "Zack Pomerleau",    time: "7:00 PM", endTime: "10:00 PM" },
+    { date: "2026-12-31", artist: "Fresh Air Brakes",  time: "7:00 PM", endTime: "10:00 PM" },
+    { date: "2027-01-09", artist: "Clovers Revenge",   time: "8:00 PM", endTime: "11:00 PM" }
 ];

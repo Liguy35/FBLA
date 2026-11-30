@@ -2778,6 +2778,38 @@ function renderEvents() {
             </article>`;
     }
     document.getElementById("events-list").innerHTML = html;
+    renderMusicLineup();   // the lineup refreshes whenever the event cards do
+}
+
+// Draws the Live Music Lineup below the event cards: every show that hasn't
+// happened yet, in date order, with who is playing and when
+function renderMusicLineup() {
+    const today = getToday();
+    const shows = MUSIC_LINEUP
+        .filter(show => parseLocalDate(show.date) >= today)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+    if (shows.length === 0) {
+        document.getElementById("music-list").innerHTML =
+            `<p class="hint">No shows are posted right now. Check delanyspublichouse.com/music for the latest lineup.</p>`;
+        return;
+    }
+
+    let html = "";
+    for (const show of shows) {
+        const isToday = parseLocalDate(show.date).getTime() === today.getTime();
+        const times = show.endTime ? `${show.time} – ${show.endTime}` : show.time;
+        html += `
+            <div class="music-row ${isToday ? "is-today" : ""}">
+                <div class="music-date">
+                    ${escapeHtml(formatLongDate(show.date))}
+                    ${isToday ? `<span class="badge badge-today">Today</span>` : ""}
+                </div>
+                <div class="music-artist">${escapeHtml(show.artist)}</div>
+                <div class="music-time">${escapeHtml(times)}</div>
+            </div>`;
+    }
+    document.getElementById("music-list").innerHTML = html;
 }
 
 

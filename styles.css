@@ -161,18 +161,23 @@ summary:focus-visible {
     font-weight: 600;
 }
 
-/* The Reservations button gets a gold outline so it stands out in the bar */
+/* The Reservations button is a filled gold pill so it stands out in the bar */
 .nav-reserve {
-    border: 2px solid var(--gold-light);
+    background: var(--gold-light);
+    color: var(--timber);
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.5rem 1.1rem;
 }
 
 .nav-reserve:hover {
-    background: var(--gold-light);
+    background: var(--cream);
     color: var(--timber);
 }
 
+/* On the Reservations page it turns cream, with a gold ring to show it's the current page */
 .nav-reserve.active {
-    border-color: var(--cream);
+    box-shadow: 0 0 0 2px var(--gold-light);
 }
 
 .cart-count {
@@ -1333,6 +1338,53 @@ input.invalid {
 .badge-today {
     background: var(--pub-green);
     color: var(--cream);
+}
+
+/* Live music lineup: a list of who is playing and when, below the event cards */
+.music-lineup {
+    margin-top: 1.5rem;
+}
+
+.music-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.2fr) 1.5fr auto;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.music-row:last-child {
+    border-bottom: none;
+}
+
+.music-date {
+    font-weight: 600;
+    color: var(--brass-gold);
+}
+
+.music-artist {
+    font-family: var(--font-heading);
+    font-weight: bold;
+    color: var(--deep-teal);
+}
+
+.music-time {
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* Today's show is highlighted with a gold edge, like today's event cards */
+.music-row.is-today {
+    border-left: 4px solid var(--gold-light);
+    padding-left: 0.75rem;
+}
+
+/* On phones, stack the date, artist, and time */
+@media (max-width: 600px) {
+    .music-row {
+        grid-template-columns: 1fr;
+    }
 }
 
 
