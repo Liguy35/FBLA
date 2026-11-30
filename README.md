@@ -39,14 +39,19 @@ The topic asks for a digital ordering system for a local business that lets cust
 4. Press **Add to Cart** on an item. A window opens where you pick any required options (like the protein for the Spice Bag), add-ons, and how many you want. The price updates as you choose.
 5. Open the **Cart** to change quantities or remove items. You can type a budget, and a bar shows how much of it you've used.
 6. Enter a name. The pickup time starts on **ASAP** (as soon as possible), or you can pick a later time today from the list. Then press **Place Order**.
-7. The **Order Summary** page shows your receipt. You can filter it by menu section, sort it, and print it. To cancel the order, press **Cancel This Order** and confirm. After two or more orders, pick "All orders today" to see the staff report.
+7. After you place an order, the **Order Summary** page opens and shows your receipt. You can also reach it any time with **View Order Summary** on the Cart page. You can filter it by menu section, sort it, and print it. To cancel the order, press **Cancel This Order** and confirm. After two or more orders, pick "All orders today" to see the staff report.
 8. Open **Events & Music** to see what's happening at Delany's, like Survey Says Mondays, the Sunday Roast, and Lunch with Santa. Events happening today are marked **Today**.
 9. To book a table, open **Reservations** (or press **Reserve a Table** on the Home page). Choose a party size and date, pick an open time, and enter your name. Taken times are crossed out.
-10. Everything is saved as you go, so refreshing the page doesn't lose your cart or orders. To start over (for example before a demo), press **Reset Demo Data** on the Order Summary page.
+10. Everything is saved as you go, so refreshing the page doesn't lose your cart or orders. To start over (for example before a demo), press **Staff: Reset Demo Data** at the bottom of any page.
 11. If you get stuck, open **Help**. You can read the common questions or type your own question, like "how much is the fish and chips?" or "is the Sunday Roast available?"
 
 
 ## Features
+
+**Navigation**
+- The top bar is in the order customers use it: Home, Menu, Cart, Reservations, Events & Music, Help
+- Order Summary opens by itself after an order is placed, and the Cart has a **View Order Summary** button; while it's open, Cart stays highlighted in the top bar
+- After testers said the site had a lot of buttons, we took Order Summary out of the top bar and moved the staff-only reset button to the footer
 
 **Menu**
 - All 46 items from Delany's Lunch, Dinner, dessert, and Kids menus, with real prices
@@ -94,7 +99,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 - The cart, budget, menu choice, orders, stock, and reservations are saved in the browser's `localStorage` after every change, so a page refresh doesn't lose anything
 - Reservations are saved separately, because they're for future days; ones for days that have passed are dropped
 - Saved data only lasts for the day it was made; on a new day the site starts fresh, the way a restaurant's daily stock would
-- A **Reset Demo Data** button (with an "Are you sure?" step) clears everything, including reservations, and puts stock back to the starting amounts
+- A **Staff: Reset Demo Data** link in the footer (with an "Are you sure?" step), kept off the customer pages, clears everything, including reservations, and puts stock back to the starting amounts
 - If a browser blocks storage, the site still works; it just doesn't save
 
 **Look and feel**

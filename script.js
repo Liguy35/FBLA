@@ -434,10 +434,12 @@ function showPage(pageName) {
         page.classList.toggle("active", page.id === "page-" + pageName);
     });
 
-    // Highlight the matching button in the top navigation bar
+    // Highlight the matching button in the top navigation bar.
+    // Order Summary is part of ordering, so it highlights Cart.
+    const navPage = pageName === "summary" ? "cart" : pageName;
     const navLinks = document.querySelectorAll(".nav-link");
     navLinks.forEach(link => {
-        link.classList.toggle("active", link.dataset.page === pageName);
+        link.classList.toggle("active", link.dataset.page === navPage);
     });
 
     currentPage = pageName;

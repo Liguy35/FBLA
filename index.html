@@ -22,10 +22,9 @@
                 <button class="nav-link" data-page="cart">
                     Cart <span class="cart-count" id="cart-count">0</span>
                 </button>
-                <button class="nav-link" data-page="summary">Order Summary</button>
-                <button class="nav-link" data-page="help">Help</button>
-                <button class="nav-link" data-page="events">Events &amp; Music</button>
                 <button class="nav-link nav-reserve" data-page="reserve">Reservations</button>
+                <button class="nav-link" data-page="events">Events &amp; Music</button>
+                <button class="nav-link" data-page="help">Help</button>
             </nav>
         </div>
     </header>
@@ -149,6 +148,8 @@
         <section class="page" id="page-cart">
             <div class="page-heading">
                 <h1>Your Cart</h1>
+                <!-- Order Summary opens by itself after ordering; this link reaches it any time -->
+                <button class="btn btn-secondary btn-small" id="cart-summary-link" data-page="summary">View Order Summary</button>
             </div>
 
             <div class="cart-layout">
@@ -200,13 +201,7 @@
         <section class="page" id="page-summary">
             <div class="page-heading">
                 <h1>Order Summary</h1>
-                <!-- Staff tool: start the demo over with a clean slate -->
-                <button class="btn btn-secondary btn-small" id="reset-demo">Reset Demo Data</button>
-            </div>
-            <div class="panel reset-confirm" id="reset-confirm" hidden>
-                <p>Reset everything? This empties the cart, deletes all of today's orders and all reservations, clears the budget, and puts all stock back to the starting amounts. It can't be undone.</p>
-                <button class="btn btn-danger btn-small" id="reset-yes">Yes, Reset</button>
-                <button class="btn btn-secondary btn-small" id="reset-no">Keep My Data</button>
+                <button class="btn btn-secondary btn-small" data-page="cart">Back to Cart</button>
             </div>
 
             <!-- Report controls: let the user customize and analyze the report -->
@@ -373,6 +368,14 @@
     <footer class="site-footer">
         <p>Delany's Public House · 8110 Lakewood Main St, Lakewood Ranch, FL 34202 · (941) 222-1100</p>
         <p class="disclaimer">FBLA Introduction to Programming student project. Not affiliated with or endorsed by Delany's Public House.</p>
+
+        <!-- Staff tool, kept out of the customer pages: start the demo over with a clean slate -->
+        <button class="link-button footer-link" id="reset-demo">Staff: Reset Demo Data</button>
+        <div class="reset-confirm" id="reset-confirm" hidden>
+            <p>Reset everything? This empties the cart, deletes all of today's orders and all reservations, clears the budget, and puts all stock back to the starting amounts. It can't be undone.</p>
+            <button class="btn btn-danger btn-small" id="reset-yes">Yes, Reset</button>
+            <button class="btn btn-outline-light btn-small" id="reset-no">Keep My Data</button>
+        </div>
     </footer>
 
     <!-- Data files must load before script.js, which uses them -->
