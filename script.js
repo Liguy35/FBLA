@@ -19,6 +19,7 @@
      11. Order summary report (filter, sort, analyze, print)
      12. Help page (common questions + Q&A helper)
      12b. Events & Music page
+     12c. Reservations page
      13. Pop-up messages
      14. Event listeners (connect buttons to functions)
      15. Start the program
@@ -53,6 +54,25 @@ const PREP_MINUTES = 20;
 // Order numbers start here and count up
 const FIRST_ORDER_NUMBER = 1001;
 
+// ----- Reservation settings (our own rules; Delany's real bookings go through Resy) -----
+
+// Tables in the dining room. SAMPLE layout for the demo, not Delany's real floor plan.
+const TABLES = [
+    { id: "T1", seats: 2 }, { id: "T2", seats: 2 }, { id: "T3", seats: 2 }, { id: "T4", seats: 2 },
+    { id: "T5", seats: 4 }, { id: "T6", seats: 4 }, { id: "T7", seats: 4 },
+    { id: "T8", seats: 4 }, { id: "T9", seats: 4 }, { id: "T10", seats: 4 },
+    { id: "T11", seats: 6 }, { id: "T12", seats: 6 },
+    { id: "T13", seats: 8 }
+];
+const RESERVE_FIRST_SLOT = 11 * 60;     // 11:00 AM, when Delany's opens
+const RESERVE_LAST_SLOT = 22 * 60;      // 10:00 PM, an hour before the kitchen closes
+const SLOT_MINUTES = 30;                // times are offered every 30 minutes
+const TABLE_HOLD_MINUTES = 90;          // each reservation holds its table this long
+const MAX_ONLINE_PARTY = 8;             // the biggest table seats 8
+const RESERVE_DAYS_AHEAD = 30;          // how far ahead people can book
+const RESERVE_LEAD_MINUTES = 30;        // same-day bookings must be at least this far away
+const FIRST_RESERVATION_NUMBER = 101;
+
 // Day names, in the same order JavaScript numbers them (Sunday = 0)
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -84,6 +104,21 @@ let justPlacedOrderNumber = null;
 
 // Number of the order waiting for "Are you sure?" before it is cancelled
 let cancelConfirmOrder = null;
+
+// Every reservation. Each one is an object like:
+//   { number: 101, name: "Ozan", phone: "", partySize: 4, date: "2026-12-20",
+//     minutes: 1110, tableId: "T5", notes: "", status: "booked" }
+let reservations = [];
+let nextReservationNumber = FIRST_RESERVATION_NUMBER;
+
+// The time the customer picked on the Reservations page (minutes after midnight)
+let selectedSlot = null;
+
+// Reservation waiting for "Are you sure?" before it is cancelled
+let cancelConfirmReservation = null;
+
+// The reservation that was just made (shows the confirmation message)
+let justMadeReservation = null;
 
 // The menu item currently open in the options window
 let dialogItem = null;
@@ -236,12 +271,12 @@ function validateBudget(text) {
 }
 
 
-// Checks the name for the order
-function validateName(text) {
+// Checks a customer's name. "purpose" fills in the message, e.g. "order" or "reservation".
+function validateName(text, purpose = "order") {
     const trimmed = text.trim();
 
     if (trimmed === "") {
-        return "Please enter a name for the order.";
+        return `Please enter a name for the ${purpose}.`;
     }
     // Letters (including accented letters), spaces, apostrophes, periods, hyphens
     if (!/^\p{L}[\p{L} .'-]*$/u.test(trimmed)) {
@@ -384,6 +419,9 @@ function showPage(pageName) {
     }
     if (pageName === "events") {
         renderEvents();   // "Today" depends on the date
+    }
+    if (pageName === "reserve") {
+        renderReservePage();   // open times depend on the clock
     }
     window.scrollTo({ top: 0, behavior: "instant" });   // new pages start at the top right away
 }
@@ -987,10 +1025,7 @@ for (const item of MENU_ITEMS) {
 
 // Today's date as text, e.g. "2026-11-28" (local time)
 function getTodayText() {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-    return `${now.getFullYear()}-${month}-${day}`;
+    return formatDateText(new Date());
 }
 
 // Saves everything that should survive a page refresh
@@ -1016,6 +1051,40 @@ function saveState() {
     } catch (error) {
         // Saving isn't possible here, so keep going without it
     }
+}
+
+// Reservations are saved separately, because they are for future days
+// and shouldn't be cleared when a new day starts
+const RESERVATIONS_KEY = "delanys-reservations-v1";
+
+function saveReservations() {
+    try {
+        localStorage.setItem(RESERVATIONS_KEY, JSON.stringify({
+            reservations: reservations,
+            nextReservationNumber: nextReservationNumber
+        }));
+    } catch (error) {
+        // Saving isn't possible here, so keep going without it
+    }
+}
+
+// Loads saved reservations, leaving out any for days that have passed
+function loadReservations() {
+    let saved;
+    try {
+        saved = JSON.parse(localStorage.getItem(RESERVATIONS_KEY));
+    } catch (error) {
+        return;
+    }
+    if (!saved || !Array.isArray(saved.reservations)) {
+        return;
+    }
+    const today = formatDateText(new Date());
+    reservations = saved.reservations.filter(r =>
+        r && typeof r.date === "string" && r.date >= today &&
+        Number.isInteger(r.minutes) && TABLES.some(table => table.id === r.tableId)
+    );
+    nextReservationNumber = Number(saved.nextReservationNumber) || FIRST_RESERVATION_NUMBER;
 }
 
 // Loads saved data, if there is any from today.
@@ -1067,9 +1136,15 @@ function loadState() {
 function resetDemo() {
     try {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(RESERVATIONS_KEY);
     } catch (error) {
         // Nothing saved to remove
     }
+    reservations = [];
+    nextReservationNumber = FIRST_RESERVATION_NUMBER;
+    selectedSlot = null;
+    cancelConfirmReservation = null;
+    justMadeReservation = null;
 
     for (const item of MENU_ITEMS) {
         item.stock = STARTING_STOCK[item.id];
@@ -1085,12 +1160,15 @@ function resetDemo() {
     showOnlyAffordable = false;
 
     // Clear the boxes, checkboxes, and messages on every page
-    for (const id of ["budget-input", "menu-budget-input", "customer-name", "pickup-time", "help-question"]) {
+    for (const id of ["budget-input", "menu-budget-input", "customer-name", "pickup-time", "help-question",
+                      "reserve-party", "reserve-date", "reserve-name", "reserve-phone", "reserve-notes"]) {
         document.getElementById(id).value = "";
     }
     document.getElementById("fits-only").checked = false;
     document.getElementById("help-answer").innerHTML = "";
-    for (const id of ["budget-error", "menu-budget-error", "name-error", "pickup-error", "checkout-error", "cart-error"]) {
+    for (const id of ["budget-error", "menu-budget-error", "name-error", "pickup-error", "checkout-error", "cart-error",
+                      "reserve-party-error", "reserve-date-error", "reserve-time-error", "reserve-name-error",
+                      "reserve-phone-error", "reserve-notes-error"]) {
         setError(document.getElementById(id), null, "");
     }
     document.getElementById("reset-confirm").hidden = true;
@@ -1099,7 +1177,8 @@ function resetDemo() {
     renderCart();
     populateReportControls();
     renderReport();
-    showToast("Demo data reset: empty cart, no orders, and all stock restored.");
+    renderReservePage();
+    showToast("Demo data reset: empty cart, no orders or reservations, and all stock restored.");
 }
 
 
@@ -1738,6 +1817,20 @@ const HELP_TOPICS = [
             return text + "Delany's also has live music, football and other sports, a murder mystery dinner, and private events. The Events & Music page has the details.";
         },
         actions: () => [{ label: "See Events & Music", page: "events" }]
+    },
+    {
+        id: "reservations", faq: "Can I reserve a table?",
+        keywords: ["reserve", "reservation", "book", "booking", "table", "seat", "seating"],
+        answer: () => {
+            const upcoming = reservations.filter(r => r.status === "booked");
+            let text = `You can reserve a table online. On the Reservations page, choose your party size (1 to ${MAX_ONLINE_PARTY}) and a date up to ${RESERVE_DAYS_AHEAD} days ahead, ` +
+                "then pick an open time between 11:00 AM and 10:00 PM. Your table is held for 90 minutes. For 9 or more people, call (941) 222-1100.";
+            if (upcoming.length > 0) {
+                text += ` You have ${upcoming.length} reservation${upcoming.length === 1 ? "" : "s"} booked.`;
+            }
+            return text;
+        },
+        actions: () => [{ label: "Reserve a Table", page: "reserve" }]
     },
     {
         id: "limit", faq: null,
@@ -2634,6 +2727,317 @@ function renderEvents() {
 }
 
 
+/* ---------- 12c. Reservations page ----------
+   Customers choose a party size and date, then pick from the times when a
+   table big enough is free. Each reservation holds the smallest table that
+   fits the party for 90 minutes, so times fill up as people book. */
+
+// Turns a Date into "YYYY-MM-DD" (local time)
+function formatDateText(date) {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+}
+
+// A date some number of days after another date
+function addDays(date, days) {
+    const result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+}
+
+// "2026-12-20" -> "Sunday, December 20"
+function formatLongDate(text) {
+    return parseLocalDate(text).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+}
+
+// Checks the party size. The value is "" (not chosen), "1" to "8", or "9+".
+function validatePartySize(value) {
+    if (value === "") {
+        return "Please choose how many people are coming.";
+    }
+    if (value === "9+") {
+        return `Online reservations are for up to ${MAX_ONLINE_PARTY} people. For bigger groups, please call (941) 222-1100 or ask about private events.`;
+    }
+    const size = Number(value);
+    if (!Number.isInteger(size) || size < 1 || size > MAX_ONLINE_PARTY) {
+        return `Please choose a party size from 1 to ${MAX_ONLINE_PARTY}.`;
+    }
+    return "";
+}
+
+// Checks the reservation date: not in the past, and not too far ahead
+function validateReservationDate(text, now = new Date()) {
+    if (text === "") {
+        return "Please choose a date.";
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || isNaN(parseLocalDate(text))) {
+        return "Please enter a valid date.";
+    }
+    const date = parseLocalDate(text);
+    const today = getToday(now);
+    if (date < today) {
+        return "That date has already passed. Please choose today or a later date.";
+    }
+    if (date > addDays(today, RESERVE_DAYS_AHEAD)) {
+        return `Reservations can be made up to ${RESERVE_DAYS_AHEAD} days ahead.`;
+    }
+    return "";
+}
+
+// Checks the optional phone number. Allows formats like (941) 555-0123,
+// 941-555-0123, or 9415550123, as long as it has 10 digits (11 with a leading 1).
+function validatePhone(text) {
+    const trimmed = text.trim();
+    if (trimmed === "") {
+        return "";
+    }
+    if (!/^[\d\s().+-]+$/.test(trimmed)) {
+        return "Phone numbers can only use digits, spaces, dashes, and parentheses.";
+    }
+    const digits = trimmed.replace(/\D/g, "");
+    const isValid = digits.length === 10 || (digits.length === 11 && digits.startsWith("1"));
+    return isValid ? "" : "Please enter a 10-digit phone number, like (941) 555-0123.";
+}
+
+// Every reservation time, in minutes after midnight (11:00 AM, 11:30 AM, ... 10:00 PM)
+function getAllSlots() {
+    const slots = [];
+    for (let minutes = RESERVE_FIRST_SLOT; minutes <= RESERVE_LAST_SLOT; minutes += SLOT_MINUTES) {
+        slots.push(minutes);
+    }
+    return slots;
+}
+
+// True if a same-day time is too soon to book
+function isSlotTooSoon(dateText, minutes, now = new Date()) {
+    return dateText === formatDateText(now) && minutes < minutesOfDay(now) + RESERVE_LEAD_MINUTES;
+}
+
+// Finds the smallest free table that fits the party at this date and time,
+// or null if every table that fits is taken. A table is taken if another
+// reservation on it starts less than 90 minutes before or after this time.
+function findFreeTable(dateText, minutes, partySize) {
+    const fittingTables = TABLES
+        .filter(table => table.seats >= partySize)
+        .sort((a, b) => a.seats - b.seats);
+
+    for (const table of fittingTables) {
+        const isTaken = reservations.some(reservation =>
+            reservation.status === "booked" &&
+            reservation.date === dateText &&
+            reservation.tableId === table.id &&
+            Math.abs(reservation.minutes - minutes) < TABLE_HOLD_MINUTES
+        );
+        if (!isTaken) {
+            return table;
+        }
+    }
+    return null;
+}
+
+// Sets the earliest and latest dates the date box allows
+function updateReserveDateLimits() {
+    const today = getToday();
+    const dateInput = document.getElementById("reserve-date");
+    dateInput.min = formatDateText(today);
+    dateInput.max = formatDateText(addDays(today, RESERVE_DAYS_AHEAD));
+}
+
+// Fills the party size list: "Choose...", 1 guest ... 8 guests, "9 or more"
+function buildPartySizeOptions() {
+    let html = `<option value="">Choose...</option>`;
+    for (let size = 1; size <= MAX_ONLINE_PARTY; size++) {
+        html += `<option value="${size}">${size} ${size === 1 ? "guest" : "guests"}</option>`;
+    }
+    html += `<option value="9+">9 or more</option>`;
+    document.getElementById("reserve-party").innerHTML = html;
+}
+
+// Draws the time buttons for the chosen party size and date.
+// Times that are too soon or have no free table are disabled.
+function renderReserveTimes() {
+    const timesElement = document.getElementById("reserve-times");
+    const partyValue = document.getElementById("reserve-party").value;
+    const dateText = document.getElementById("reserve-date").value;
+
+    if (validatePartySize(partyValue) || validateReservationDate(dateText)) {
+        selectedSlot = null;
+        timesElement.innerHTML = `<p class="hint">Choose a party size and date to see open times.</p>`;
+        return;
+    }
+
+    const partySize = Number(partyValue);
+    let html = "";
+    let openCount = 0;
+    for (const minutes of getAllSlots()) {
+        const isOpen = !isSlotTooSoon(dateText, minutes) && findFreeTable(dateText, minutes, partySize) !== null;
+        if (isOpen) {
+            openCount++;
+        }
+        const selected = isOpen && minutes === selectedSlot ? "selected" : "";
+        html += `<button type="button" class="time-slot ${selected}" data-slot="${minutes}" ${isOpen ? "" : "disabled"}
+                         aria-pressed="${selected ? "true" : "false"}">${formatClock(minutes)}</button>`;
+    }
+
+    // If the picked time is no longer open (e.g. the date changed), forget it
+    if (selectedSlot !== null && (isSlotTooSoon(dateText, selectedSlot) || !findFreeTable(dateText, selectedSlot, partySize))) {
+        selectedSlot = null;
+    }
+
+    if (openCount === 0) {
+        html = `<p class="hint">No tables for ${partySize} are open on ${formatLongDate(dateText)}. Please try another day or call (941) 222-1100.</p>`;
+    }
+    timesElement.innerHTML = html;
+}
+
+// Runs when a time button is clicked
+function selectSlot(minutes) {
+    selectedSlot = minutes;
+    setError(document.getElementById("reserve-time-error"), null, "");
+    renderReserveTimes();
+}
+
+// Runs when "Reserve Table" is pressed
+function makeReservation() {
+    const partyInput = document.getElementById("reserve-party");
+    const dateInput = document.getElementById("reserve-date");
+    const nameInput = document.getElementById("reserve-name");
+    const phoneInput = document.getElementById("reserve-phone");
+    const notesInput = document.getElementById("reserve-notes");
+
+    // Check every field, so the customer sees all problems at once
+    const partyError = validatePartySize(partyInput.value);
+    const dateError = validateReservationDate(dateInput.value);
+    const nameError = validateName(nameInput.value, "reservation");
+    const phoneError = validatePhone(phoneInput.value);
+    const notesError = notesInput.value.length > 200 ? "Please keep special requests to 200 characters or fewer." : "";
+    let timeError = "";
+    if (!partyError && !dateError) {
+        if (selectedSlot === null) {
+            timeError = "Please choose a time.";
+        } else if (isSlotTooSoon(dateInput.value, selectedSlot) ||
+                   !findFreeTable(dateInput.value, selectedSlot, Number(partyInput.value))) {
+            timeError = "Sorry, that time was just taken. Please choose another time.";
+            selectedSlot = null;
+            renderReserveTimes();
+        }
+    }
+
+    setError(document.getElementById("reserve-party-error"), partyInput, partyError);
+    setError(document.getElementById("reserve-date-error"), dateInput, dateError);
+    setError(document.getElementById("reserve-time-error"), null, timeError);
+    setError(document.getElementById("reserve-name-error"), nameInput, nameError);
+    setError(document.getElementById("reserve-phone-error"), phoneInput, phoneError);
+    setError(document.getElementById("reserve-notes-error"), notesInput, notesError);
+
+    if (partyError || dateError || timeError || nameError || phoneError || notesError) {
+        return;
+    }
+
+    // Everything is OK: hold the table
+    const partySize = Number(partyInput.value);
+    const table = findFreeTable(dateInput.value, selectedSlot, partySize);
+    const reservation = {
+        number: nextReservationNumber,
+        name: nameInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        partySize: partySize,
+        date: dateInput.value,
+        minutes: selectedSlot,
+        tableId: table.id,
+        notes: notesInput.value.trim(),
+        status: "booked"
+    };
+    reservations.push(reservation);
+    nextReservationNumber++;
+    justMadeReservation = reservation.number;
+    saveReservations();
+
+    // Clear the personal details, but keep the date and party size
+    nameInput.value = "";
+    phoneInput.value = "";
+    notesInput.value = "";
+    selectedSlot = null;
+    renderReservePage();
+    showToast(`Table reserved for ${reservation.name}, party of ${partySize}.`);
+}
+
+// Cancels a reservation, which frees its table
+function cancelReservation(number) {
+    const reservation = reservations.find(r => r.number === number);
+    if (!reservation || reservation.status !== "booked") {
+        return;
+    }
+    reservation.status = "cancelled";
+    cancelConfirmReservation = null;
+    if (justMadeReservation === number) {
+        justMadeReservation = null;
+    }
+    saveReservations();
+    renderReservePage();
+    showToast(`Reservation #${number} was cancelled.`);
+}
+
+// Describes a reservation, e.g. "Party of 4 · Sunday, December 20 at 6:30 PM · Table T5"
+function describeReservation(reservation) {
+    return `Party of ${reservation.partySize} · ${formatLongDate(reservation.date)} at ${formatClock(reservation.minutes)} · Table ${reservation.tableId}`;
+}
+
+// Draws the confirmation message and the list of upcoming reservations
+function renderReservations() {
+    // Confirmation for the reservation that was just made
+    const confirmation = document.getElementById("reserve-confirmation");
+    const justMade = reservations.find(r => r.number === justMadeReservation && r.status === "booked");
+    confirmation.innerHTML = justMade
+        ? `<div class="confirmation">
+               <h2>You're booked, ${escapeHtml(justMade.name)}!</h2>
+               <p>Reservation #${justMade.number}: ${escapeHtml(describeReservation(justMade))}.</p>
+           </div>`
+        : "";
+
+    // Upcoming booked reservations, soonest first
+    const upcoming = reservations
+        .filter(r => r.status === "booked")
+        .sort((a, b) => a.date.localeCompare(b.date) || a.minutes - b.minutes);
+
+    if (upcoming.length === 0) {
+        document.getElementById("reserve-list").innerHTML = `<p class="hint">No reservations yet.</p>`;
+        return;
+    }
+
+    let html = "";
+    for (const reservation of upcoming) {
+        const extras = [reservation.phone, reservation.notes].filter(Boolean).map(escapeHtml).join(" · ");
+        let buttons;
+        if (cancelConfirmReservation === reservation.number) {
+            buttons = `<p class="cancel-question">Cancel this reservation?</p>
+                       <button type="button" class="btn btn-danger btn-small" data-confirm-reservation-cancel="${reservation.number}">Yes, Cancel</button>
+                       <button type="button" class="btn btn-secondary btn-small" data-keep-reservation>Keep It</button>`;
+        } else {
+            buttons = `<button type="button" class="link-button danger" data-cancel-reservation="${reservation.number}">Cancel</button>`;
+        }
+        html += `
+            <div class="reservation-row">
+                <div>
+                    <h3 class="item-name">#${reservation.number} · ${escapeHtml(reservation.name)}</h3>
+                    <p class="item-options">${escapeHtml(describeReservation(reservation))}</p>
+                    ${extras ? `<p class="item-options">${extras}</p>` : ""}
+                </div>
+                <div class="reservation-buttons">${buttons}</div>
+            </div>`;
+    }
+    document.getElementById("reserve-list").innerHTML = html;
+}
+
+// Redraws everything on the Reservations page
+function renderReservePage() {
+    updateReserveDateLimits();
+    renderReserveTimes();
+    renderReservations();
+}
+
+
 /* ---------- 13. Pop-up messages ---------- */
 
 // Shows a short message at the bottom of the screen for a few seconds
@@ -2694,6 +3098,47 @@ document.addEventListener("click", event => {
     if (removeButton) {
         removeFromCart(Number(removeButton.dataset.removeLine));
         return;
+    }
+});
+
+// Reservations page
+document.getElementById("reserve-party").addEventListener("change", event => {
+    setError(document.getElementById("reserve-party-error"), event.target, validatePartySize(event.target.value));
+    renderReserveTimes();
+});
+document.getElementById("reserve-date").addEventListener("change", event => {
+    setError(document.getElementById("reserve-date-error"), event.target, validateReservationDate(event.target.value));
+    renderReserveTimes();
+});
+for (const id of ["reserve-name", "reserve-phone", "reserve-notes"]) {
+    document.getElementById(id).addEventListener("input", event => {
+        setError(document.getElementById(id + "-error"), event.target, "");
+    });
+}
+document.getElementById("reserve-form").addEventListener("submit", event => {
+    event.preventDefault();   // stop the page from reloading
+    makeReservation();
+});
+document.getElementById("page-reserve").addEventListener("click", event => {
+    const slotButton = event.target.closest("[data-slot]");
+    if (slotButton) {
+        selectSlot(Number(slotButton.dataset.slot));
+        return;
+    }
+    const cancelButton = event.target.closest("[data-cancel-reservation]");
+    if (cancelButton) {
+        cancelConfirmReservation = Number(cancelButton.dataset.cancelReservation);   // ask first
+        renderReservations();
+        return;
+    }
+    const confirmButton = event.target.closest("[data-confirm-reservation-cancel]");
+    if (confirmButton) {
+        cancelReservation(Number(confirmButton.dataset.confirmReservationCancel));
+        return;
+    }
+    if (event.target.closest("[data-keep-reservation]")) {
+        cancelConfirmReservation = null;
+        renderReservations();
     }
 });
 
@@ -2825,6 +3270,8 @@ document.addEventListener("click", event => {
 // Load anything saved earlier today BEFORE drawing, so the first save
 // doesn't overwrite it with an empty cart
 const restored = loadState();
+loadReservations();
+buildPartySizeOptions();
 
 switchMeal(currentMeal);
 renderCart();
@@ -2832,6 +3279,7 @@ populateReportControls();
 renderReport();
 renderFaq();
 renderEvents();
+renderReservePage();
 document.getElementById("help-examples").innerHTML = buildExampleChips();
 updatePickupHint();
 

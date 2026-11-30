@@ -25,6 +25,7 @@
                 <button class="nav-link" data-page="summary">Order Summary</button>
                 <button class="nav-link" data-page="help">Help</button>
                 <button class="nav-link" data-page="events">Events &amp; Music</button>
+                <button class="nav-link" data-page="reserve">Reservations</button>
             </nav>
         </div>
     </header>
@@ -38,7 +39,10 @@
                     <p class="eyebrow">Irish pub &amp; restaurant on Lakewood Ranch Main Street</p>
                     <h1>Welcome to Delany's</h1>
                     <p class="hero-text">Order lunch, dinner, dessert, or a kids meal in a few quick steps.</p>
-                    <button class="btn btn-gold btn-large" data-page="menu">Start Your Order</button>
+                    <div class="hero-buttons">
+                        <button class="btn btn-gold btn-large" data-page="menu">Start Your Order</button>
+                        <button class="btn btn-outline-light btn-large" data-page="reserve">Reserve a Table</button>
+                    </div>
                 </div>
                 <figure class="hero-photo">
                     <img src="images/delanys-storefront.jpg" width="640" height="314"
@@ -199,7 +203,7 @@
                 <button class="btn btn-secondary btn-small" id="reset-demo">Reset Demo Data</button>
             </div>
             <div class="panel reset-confirm" id="reset-confirm" hidden>
-                <p>Reset everything? This empties the cart, deletes all of today's orders, clears the budget, and puts all stock back to the starting amounts. It can't be undone.</p>
+                <p>Reset everything? This empties the cart, deletes all of today's orders and all reservations, clears the budget, and puts all stock back to the starting amounts. It can't be undone.</p>
                 <button class="btn btn-danger btn-small" id="reset-yes">Yes, Reset</button>
                 <button class="btn btn-secondary btn-small" id="reset-no">Keep My Data</button>
             </div>
@@ -268,6 +272,69 @@
             <!-- Event cards (filled in by script.js from events-data.js) -->
             <div class="events-grid" id="events-list"></div>
             <p class="advisory">Event details are from delanyspublichouse.com. Please check their website or call (941) 222-1100 for the latest times and prices.</p>
+        </section>
+
+        <!-- ================= PAGE 7: RESERVATIONS ================= -->
+        <section class="page" id="page-reserve">
+            <div class="page-heading">
+                <h1>Reserve a Table</h1>
+            </div>
+            <p class="page-intro">Pick your party size and date, choose an open time, and we'll hold a table for 90 minutes.</p>
+
+            <div class="reserve-layout">
+                <!-- Left: the reservation form -->
+                <form class="panel" id="reserve-form" novalidate>
+                    <div class="reserve-row">
+                        <label class="field">
+                            <span>Party size</span>
+                            <select id="reserve-party"></select>
+                        </label>
+                        <label class="field">
+                            <span>Date</span>
+                            <input type="date" id="reserve-date">
+                        </label>
+                    </div>
+                    <p class="error-message" id="reserve-party-error" hidden></p>
+                    <p class="error-message" id="reserve-date-error" hidden></p>
+
+                    <div class="field">
+                        <span>Time</span>
+                        <!-- Time buttons (filled in by script.js) -->
+                        <div class="time-grid" id="reserve-times"></div>
+                    </div>
+                    <p class="error-message" id="reserve-time-error" hidden></p>
+
+                    <label class="field">
+                        <span>Name for the reservation</span>
+                        <input type="text" id="reserve-name" maxlength="40" autocomplete="name">
+                    </label>
+                    <p class="error-message" id="reserve-name-error" hidden></p>
+
+                    <label class="field">
+                        <span>Phone number (optional)</span>
+                        <input type="tel" id="reserve-phone" maxlength="20" autocomplete="tel" placeholder="(941) 555-0123">
+                    </label>
+                    <p class="error-message" id="reserve-phone-error" hidden></p>
+
+                    <label class="field">
+                        <span>Special requests (optional)</span>
+                        <textarea id="reserve-notes" rows="2" maxlength="200" placeholder="e.g. high chair, birthday, patio if possible"></textarea>
+                    </label>
+                    <p class="error-message" id="reserve-notes-error" hidden></p>
+
+                    <button class="btn btn-primary btn-block" type="submit">Reserve Table</button>
+                    <p class="hint reserve-note">This is a demo for our FBLA project, so it doesn't send anything to Delany's. To book a real table, call (941) 222-1100 or use Resy.</p>
+                </form>
+
+                <!-- Right: confirmation and the list of reservations (filled in by script.js) -->
+                <aside>
+                    <div id="reserve-confirmation"></div>
+                    <div class="panel">
+                        <h2 class="panel-title">Reservations</h2>
+                        <div id="reserve-list"></div>
+                    </div>
+                </aside>
+            </div>
         </section>
 
     </main>

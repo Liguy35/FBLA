@@ -18,7 +18,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 |---|---|
 | Browse products | Menu page with Lunch and Dinner menus, section buttons, and the Help search |
 | Place orders | Options window, Cart, and Place Order |
-| Manage orders | Change quantities or remove items in the Cart, and cancel a placed order on the Order Summary page |
+| Manage orders | Change quantities or remove items in the Cart, cancel a placed order on the Order Summary page, and book or cancel table reservations |
 | Calculate totals | Subtotal, 7% sales tax, and total in the Cart and on the receipt |
 | Review order information | Order Summary receipt with filters, sorting, a chart, and printing |
 | Unavailable items | Sold-out labels, and the Sunday Roast is locked outside Sundays after 4 PM |
@@ -41,8 +41,9 @@ The topic asks for a digital ordering system for a local business that lets cust
 6. Enter a name and a pickup time for today, then press **Place Order**.
 7. The **Order Summary** page shows your receipt. You can filter it by menu section, sort it, and print it. To cancel the order, press **Cancel This Order** and confirm. After two or more orders, pick "All orders today" to see the staff report.
 8. Open **Events & Music** to see what's happening at Delany's, like Survey Says Mondays, the Sunday Roast, and Lunch with Santa. Events happening today are marked **Today**.
-9. Everything is saved as you go, so refreshing the page doesn't lose your cart or orders. To start over (for example before a demo), press **Reset Demo Data** on the Order Summary page.
-10. If you get stuck, open **Help**. You can read the common questions or type your own question, like "how much is the fish and chips?" or "is the Sunday Roast available?"
+9. To book a table, open **Reservations** (or press **Reserve a Table** on the Home page). Choose a party size and date, pick an open time, and enter your name. Taken times are crossed out.
+10. Everything is saved as you go, so refreshing the page doesn't lose your cart or orders. To start over (for example before a demo), press **Reset Demo Data** on the Order Summary page.
+11. If you get stuck, open **Help**. You can read the common questions or type your own question, like "how much is the fish and chips?" or "is the Sunday Roast available?"
 
 
 ## Features
@@ -80,10 +81,19 @@ The topic asks for a digital ordering system for a local business that lets cust
 - The Sunday Roast card has a **See on menu** button that opens it on the dinner menu
 - The Help box answers event questions like "When is Lunch with Santa?" and "Is there live music?"
 
+**Reservations**
+- Book a table for 1 to 8 people, up to 30 days ahead, at times every 30 minutes from 11:00 AM to 10:00 PM
+- Each reservation holds the smallest free table that fits the party for 90 minutes, so times fill up as people book, and taken times are crossed out
+- Checks: party size, date not in the past or more than 30 days ahead, same-day times at least 30 minutes away, a time picked, name, optional phone number (10 digits), and special requests up to 200 characters
+- Groups of 9 or more are told to call or ask about private events
+- Reservations can be cancelled (with an "Are you sure?" step), which frees the table
+- The page says clearly that it's a demo and doesn't send bookings to Delany's, which takes real reservations through Resy
+
 **Saving**
-- The cart, budget, menu choice, orders, and stock are saved in the browser's `localStorage` after every change, so a page refresh doesn't lose anything
+- The cart, budget, menu choice, orders, stock, and reservations are saved in the browser's `localStorage` after every change, so a page refresh doesn't lose anything
+- Reservations are saved separately, because they're for future days; ones for days that have passed are dropped
 - Saved data only lasts for the day it was made; on a new day the site starts fresh, the way a restaurant's daily stock would
-- A **Reset Demo Data** button (with an "Are you sure?" step) clears everything and puts stock back to the starting amounts
+- A **Reset Demo Data** button (with an "Are you sure?" step) clears everything, including reservations, and puts stock back to the starting amounts
 - If a browser blocks storage, the site still works; it just doesn't save
 
 **Look and feel**
@@ -120,14 +130,14 @@ Answers use live data, like what's sold out right now, the cart total, and how m
 
 | File | What it does |
 |---|---|
-| `index.html` | The structure of all six pages: Home, Menu, Cart, Order Summary, Help, and Events & Music |
+| `index.html` | The structure of all seven pages: Home, Menu, Cart, Order Summary, Help, Events & Music, and Reservations |
 | `styles.css` | Colors, fonts, and layout, including phone-sized screens and printing |
 | `menu-data.js` | The menu: items, prices, sections, options, and stock counts. It only stores data. |
 | `events-data.js` | Delany's events: names, dates or weekly days, times, descriptions, and links. It only stores data. |
 | `script.js` | All of the program logic, split into numbered sections with comments |
 | `images/` | Photos of Delany's: the storefront (Home), the dining room (Home), and a menu on a table (Menu page) |
 
-`script.js` is organized in this order: settings, helper functions, input validation, item availability, page navigation, menu page, item options window, cart, totals and budget, saving and loading, checkout, order summary report, help page, events page, pop-up messages, and event listeners.
+`script.js` is organized in this order: settings, helper functions, input validation, item availability, page navigation, menu page, item options window, cart, totals and budget, saving and loading, checkout, order summary report, help page, events page, reservations page, pop-up messages, and event listeners.
 
 The colors come from Delany's printed menus and website: pub green (`#1e4424`), deep teal (`#12403a`), brass gold (`#7a5c28`), dark timber (`#171511`), and cream (`#f5f1e8`). All text colors meet WCAG AA contrast guidelines.
 
@@ -205,6 +215,16 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Events page on Sunday, December 20 | Lunch with Santa and the Sunday Roast both marked Today, Survey Says "Tomorrow" | Yes |
 | Events page on December 21 | Lunch with Santa no longer shown | Yes |
 | Q&A: "when is lunch with santa," "is there live music," "can I host a birthday party" | Answered with that event's details | Yes |
+| Reservation with nothing filled in | Asked for party size, date, and name | Yes |
+| Party size "9 or more" | "Online reservations are for up to 8 people. For bigger groups, please call..." | Yes |
+| Date yesterday, or 31 days ahead | "That date has already passed..." / "Reservations can be made up to 30 days ahead." | Yes |
+| Booking today at 3:40 PM | First open time is 4:30 PM (at least 30 minutes away) | Yes |
+| Phone `555-01` or `abc-def-ghij` | "Please enter a 10-digit phone number..." / "Phone numbers can only use digits..." | Yes |
+| Phone `(941) 555-0123` | Accepted, booked at Table T5 for a party of 4 | Yes |
+| Party of 8 at 6:00 PM | The only 8-seat table is taken from 5:00 to 7:00 PM for parties of 7 or 8 | Yes |
+| 12 parties of 2 at 7:00 PM | Got tables T1 to T12 (smallest first), then 7:00 PM showed as taken | Yes |
+| Cancel one of those reservations | Asked first, then 7:00 PM opened up again | Yes |
+| Refresh, then open the site on a later day | Reservations came back; ones for past days were dropped | Yes |
 | $20 budget: Shrimp Cocktail ($19, $20.33 with tax) | Labeled "Over budget by $0.33" | Yes |
 | $20 budget, add Jambon ($12.84 with tax) | Menu shows $7.16 left, and Fries change to "Over budget by $3.54" | Yes |
 | "Only show items that fit" with a $20 budget | Shows 27 of 36 lunch items, hiding sold-out and over-budget ones | Yes |
@@ -225,6 +245,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 
 ### Known limitations
 
+- Reservations are a demo: they're saved only in this browser and aren't sent to Delany's. The table layout (13 tables) and booking rules (90-minute tables, 11:00 AM to 10:00 PM, up to 8 people, 30 days ahead) are our own sample settings, since Delany's doesn't publish them.
 - Event details were copied from Delany's home page on November 30, 2026. They don't update on their own, so new events have to be added to `events-data.js` by hand. The live music lineup and Murder Mystery dates aren't listed on the home page, so those cards point to Delany's website.
 - Saved data stays on the one computer and browser where it was made. It isn't shared between devices, since there's no server.
 - Stock numbers are made up for the demo. They aren't Delany's real inventory.

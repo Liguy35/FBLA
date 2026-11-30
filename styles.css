@@ -226,6 +226,18 @@ summary:focus-visible {
     background: var(--cream);
 }
 
+/* Outlined button for dark backgrounds (the Home banner) */
+.btn-outline-light {
+    background: transparent;
+    color: var(--cream);
+    border: 2px solid var(--cream);
+}
+
+.btn-outline-light:hover {
+    background: var(--cream);
+    color: var(--timber);
+}
+
 .btn-secondary {
     background: var(--cream);
     color: var(--pub-green);
@@ -677,7 +689,8 @@ summary:focus-visible {
 }
 
 input,
-select {
+select,
+textarea {
     width: 100%;
     padding: 0.55rem 0.7rem;
     border: 1px solid var(--border);
@@ -1309,6 +1322,113 @@ input.invalid {
 }
 
 
+/* ---------- 11c. Reservations page ---------- */
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.reserve-layout {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.reserve-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+textarea {
+    resize: vertical;
+}
+
+/* Time buttons: open times are clickable, taken times are crossed out */
+.time-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 0.4rem;
+}
+
+.time-grid .hint {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.time-slot {
+    padding: 0.45rem 0.3rem;
+    border: 1px solid var(--pub-green);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--pub-green);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.time-slot:hover:not(:disabled) {
+    background: var(--cream);
+}
+
+.time-slot:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.time-slot.selected {
+    background: var(--pub-green);
+    color: var(--cream);
+}
+
+.time-slot:disabled {
+    border-color: var(--border);
+    color: var(--text-muted);
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+.reserve-note {
+    margin-top: 0.75rem;
+}
+
+.panel-title {
+    font-size: 1.2rem;
+}
+
+.reservation-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.reservation-row:last-child {
+    border-bottom: none;
+}
+
+.reservation-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.reservation-buttons .cancel-question {
+    margin: 0;
+}
+
+#reserve-confirmation .confirmation {
+    margin-bottom: 1rem;
+}
+
+
 /* ---------- 12. Footer ---------- */
 .site-footer {
     background: var(--timber);
@@ -1470,8 +1590,14 @@ html {
     }
 
     .hero,
-    .about {
+    .about,
+    .reserve-layout,
+    .reserve-row {
         grid-template-columns: 1fr;
+    }
+
+    .hero-buttons {
+        justify-content: center;
     }
 
     .hero {
