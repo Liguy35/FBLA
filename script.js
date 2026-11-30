@@ -2375,6 +2375,20 @@ function tryEvent(words) {
         return { text: `${bestEvent.name} has already happened. The Events & Music page shows what's coming up next.`,
                  actions: [{ label: "See Events & Music", page: "events" }] };
     }
+    // For live music, name the next show from the lineup
+    if (bestEvent.id === "live-music") {
+        const nextShow = MUSIC_LINEUP
+            .filter(show => parseLocalDate(show.date) >= getToday())
+            .sort((a, b) => a.date.localeCompare(b.date))[0];
+        const showText = nextShow
+            ? `The next show is ${nextShow.artist} on ${formatLongDate(nextShow.date)}, ${nextShow.time} – ${nextShow.endTime}.`
+            : "No shows are posted right now.";
+        return {
+            text: `Yes, Delany's has live music several nights a week. ${showText} The full lineup is on the Events & Music page.`,
+            actions: [{ label: "See the Lineup", page: "events" }]
+        };
+    }
+
     const when = describeEventTime(bestEvent);
     const today = status.status === "today" ? " That's today!" : "";
     const price = bestEvent.price ? ` ${bestEvent.price}.` : "";

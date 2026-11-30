@@ -65,7 +65,7 @@ const EVENTS = [
         id: "live-music",
         name: "Live Music",
         type: "ongoing",
-        description: "Delany's hosts live music and posts a new lineup each month. See the music page for this month's performers and dates.",
+        description: "Delany's hosts live music several nights a week. See the Live Music Lineup below for who is playing and when.",
         link: "https://delanyspublichouse.com/music/",
         keywords: ["music", "band", "musician", "concert", "lineup", "singer"]
     },
