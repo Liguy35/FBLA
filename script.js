@@ -51,6 +51,9 @@ const KITCHEN_CLOSE_HOUR = 23;
 // Minutes the kitchen needs to prepare an order (our estimate)
 const PREP_MINUTES = 20;
 
+// Pickup times are offered every 15 minutes
+const PICKUP_STEP_MINUTES = 15;
+
 // Order numbers start here and count up
 const FIRST_ORDER_NUMBER = 1001;
 
@@ -299,18 +302,45 @@ function getEarliestPickup(now = new Date()) {
     return Math.max(roundedUp, KITCHEN_OPEN_HOUR * 60);
 }
 
-// Checks the pickup time. Items in the cart matter too:
+// The earliest pickup allowed for what's in the cart. Usually the same as
+// getEarliestPickup, but the Sunday Roast can't be picked up before 4:00 PM.
+function getEarliestAllowedPickup(now = new Date()) {
+    let earliest = getEarliestPickup(now);
+    for (const line of cart) {
+        const item = findItemById(line.itemId);
+        if (item.schedule) {
+            earliest = Math.max(earliest, item.schedule.startHour * 60);
+        }
+    }
+    return earliest;
+}
+
+// Turns the pickup choice into minutes after midnight.
+// "asap" means the earliest allowed time; otherwise the value is "HH:MM".
+function getPickupMinutes(value, now = new Date()) {
+    if (value === "asap") {
+        return getEarliestAllowedPickup(now);
+    }
+    const [hours, minutes] = value.split(":").map(Number);
+    return hours * 60 + minutes;
+}
+
+// Checks the pickup time ("asap" or "HH:MM"). The drop-down only lists
+// allowed times, but the time is checked again in case the clock moved on
+// while the customer was deciding. Items in the cart matter too:
 // e.g. the Sunday Roast can't be picked up before 4:00 PM.
 function validatePickupTime(text, now = new Date()) {
+    if (getEarliestPickup(now) > KITCHEN_CLOSE_HOUR * 60) {
+        return "The kitchen is closed for online orders for the rest of today.";
+    }
     if (text === "") {
         return "Please choose a pickup time.";
     }
-    if (!/^\d{2}:\d{2}$/.test(text)) {
-        return "Please enter a valid time.";
+    if (text !== "asap" && !/^\d{2}:\d{2}$/.test(text)) {
+        return "Please choose a pickup time from the list.";
     }
 
-    const [hours, minutes] = text.split(":").map(Number);
-    const pickup = hours * 60 + minutes;
+    const pickup = getPickupMinutes(text, now);
     const opens = KITCHEN_OPEN_HOUR * 60;
     const closes = KITCHEN_CLOSE_HOUR * 60;
     const earliest = getEarliestPickup(now);
@@ -855,6 +885,7 @@ function renderCart(clearError = true) {
 
     updateCartCount();
     updateTotals();
+    updatePickupOptions();   // the Sunday Roast changes which pickup times are allowed
 }
 
 // Updates the number on the Cart button in the header
@@ -1184,15 +1215,39 @@ function resetDemo() {
 
 /* ---------- 10. Checkout ---------- */
 
-// Shows the kitchen hours and earliest pickup time under the pickup box
+// Shows the kitchen hours under the pickup list, and refreshes the list
 function updatePickupHint() {
-    const earliest = getEarliestPickup();
     const closes = KITCHEN_CLOSE_HOUR * 60;
     const hours = `Kitchen hours: ${formatClock(KITCHEN_OPEN_HOUR * 60)} – ${formatClock(closes)}`;
-    const hint = earliest > closes
-        ? hours + " · Closed for online orders today"
-        : hours + " · Earliest pickup: " + formatClock(earliest);
-    document.getElementById("pickup-hint").textContent = hint;
+    document.getElementById("pickup-hint").textContent =
+        `${hours} · Food takes about ${PREP_MINUTES} minutes to prepare.`;
+    updatePickupOptions();
+}
+
+// Fills the pickup drop-down with only the times that are allowed right now:
+// "As soon as possible" first, then every 15 minutes until the kitchen closes.
+// Keeps the customer's choice if it's still allowed; otherwise goes back to "As soon as possible".
+function updatePickupOptions() {
+    const select = document.getElementById("pickup-time");
+    const previous = select.value;
+    const earliest = getEarliestAllowedPickup();
+    const closes = KITCHEN_CLOSE_HOUR * 60;
+
+    if (earliest > closes) {
+        select.innerHTML = `<option value="">Closed for online orders today</option>`;
+        return;
+    }
+
+    let html = `<option value="asap">ASAP, ready about ${formatClock(earliest)}</option>`;
+    const firstStep = Math.ceil(earliest / PICKUP_STEP_MINUTES) * PICKUP_STEP_MINUTES;
+    for (let minutes = firstStep; minutes <= closes; minutes += PICKUP_STEP_MINUTES) {
+        const value = String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
+        html += `<option value="${value}">${formatClock(minutes)}</option>`;
+    }
+    select.innerHTML = html;
+
+    const stillAllowed = [...select.options].some(option => option.value === previous);
+    select.value = stillAllowed ? previous : "asap";
 }
 
 // Checks the cart one last time before the order is placed.
@@ -1246,12 +1301,11 @@ function placeOrder() {
     }
 
     // Everything is OK: save the order
-    const [hours, minutes] = pickupInput.value.split(":").map(Number);
     const order = {
         number: nextOrderNumber,
         name: nameInput.value.trim(),
         meal: cart[0].meal,
-        pickupMinutes: hours * 60 + minutes,
+        pickupMinutes: getPickupMinutes(pickupInput.value),
         placedAt: new Date(),
         lines: cart.map(line => ({ ...line })),   // copy each line
         totals: calculateTotals(),
@@ -1269,7 +1323,7 @@ function placeOrder() {
     // Empty the cart and the checkout boxes for the next order
     cart = [];
     nameInput.value = "";
-    pickupInput.value = "";
+    pickupInput.value = "asap";
     renderMenu();
     renderCart();
 
@@ -1734,8 +1788,8 @@ const HELP_TOPICS = [
     {
         id: "pickup", faq: "When will my order be ready?",
         keywords: ["pickup", "when", "long", "wait", "time"],
-        answer: () => `Please allow at least ${PREP_MINUTES} minutes for the kitchen to prepare your food. ` +
-            `You choose a pickup time for today when you place your order. ${describeEarliestPickup()}`
+        answer: () => `Please allow about ${PREP_MINUTES} minutes for the kitchen to prepare your food. ` +
+            `In the Cart, the pickup time starts on "ASAP" (as soon as possible), or you can pick a later time today from the list. ${describeEarliestPickup()}`
     },
     {
         id: "budget", faq: "How does the budget work?",
@@ -3218,7 +3272,7 @@ document.getElementById("place-order").addEventListener("click", placeOrder);
 document.getElementById("customer-name").addEventListener("input", event => {
     setError(document.getElementById("name-error"), event.target, "");
 });
-document.getElementById("pickup-time").addEventListener("input", event => {
+document.getElementById("pickup-time").addEventListener("change", event => {
     setError(document.getElementById("pickup-error"), event.target, "");
 });
 
@@ -3283,8 +3337,12 @@ renderReservePage();
 document.getElementById("help-examples").innerHTML = buildExampleChips();
 updatePickupHint();
 
-// Keep the earliest pickup time up to date every minute
-setInterval(updatePickupHint, 60 * 1000);
+// Every minute: update the pickup times, and redraw the menu, because some
+// items depend on the time (the Sunday Roast unlocks at 4:00 PM on Sundays)
+setInterval(() => {
+    updatePickupHint();
+    renderMenu();
+}, 60 * 1000);
 
 // Let the customer know their cart came back after a refresh
 if (restored && cart.length > 0) {

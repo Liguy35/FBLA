@@ -38,7 +38,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 3. On the Menu page, choose **Lunch** or **Dinner** at the top. Use the section buttons to jump to appetizers, desserts, the kids menu, and so on. If you type a budget, items you can't afford are labeled "Over budget," and you can check **Only show items that fit** to hide them.
 4. Press **Add to Cart** on an item. A window opens where you pick any required options (like the protein for the Spice Bag), add-ons, and how many you want. The price updates as you choose.
 5. Open the **Cart** to change quantities or remove items. You can type a budget, and a bar shows how much of it you've used.
-6. Enter a name and a pickup time for today, then press **Place Order**.
+6. Enter a name. The pickup time starts on **ASAP** (as soon as possible), or you can pick a later time today from the list. Then press **Place Order**.
 7. The **Order Summary** page shows your receipt. You can filter it by menu section, sort it, and print it. To cancel the order, press **Cancel This Order** and confirm. After two or more orders, pick "All orders today" to see the staff report.
 8. Open **Events & Music** to see what's happening at Delany's, like Survey Says Mondays, the Sunday Roast, and Lunch with Santa. Events happening today are marked **Today**.
 9. To book a table, open **Reservations** (or press **Reserve a Table** on the Home page). Choose a party size and date, pick an open time, and enter your name. Taken times are crossed out.
@@ -63,7 +63,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 - Optional budget, on the Menu or Cart page, that warns you when you go over and won't let you place an order that's over it
 - With a budget set, each menu item shows if it's over budget (counting tax and what's already in the cart), and the menu can show only items that fit
 - The options window says whether your choice fits the budget as you change options and quantity
-- Pickup times have to be during kitchen hours (11:00 AM to 11:00 PM) and at least 20 minutes from now
+- Pickup time is a list that only shows times you can actually pick: "ASAP" first, then every 15 minutes from about 20 minutes from now until the kitchen closes at 11:00 PM. It updates every minute and leaves out times before 4:00 PM when a Sunday Roast is in the cart. (We changed this from a typed-in time box after testers found it confusing.)
 - Placing an order takes those items out of stock
 
 **Order Summary report**
@@ -171,10 +171,12 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Name | `Ozan123`, `<script>`, `--` | "Names can only use letters, spaces, apostrophes ('), periods, and hyphens (-)." | Yes |
 | Name | `José`, `O'Brien`, `Mary-Jane`, `Dr. Smith` | Accepted | Yes |
 | Name | More than 40 characters | "Please keep the name to 40 characters or fewer." | Yes |
-| Pickup time | blank | "Please choose a pickup time." | Yes |
-| Pickup time | 9:30 AM or 11:30 PM | "Pickup must be during kitchen hours, 11:00 AM – 11:00 PM." | Yes |
-| Pickup time | 12:10 PM when it's 12:00 PM | "Please allow 20 minutes to prepare your food. The earliest pickup is 12:20 PM." | Yes |
-| Pickup time | Ordering at 10:45 PM | "The kitchen is closed for online orders for the rest of today." | Yes |
+| Pickup list | At 3:45 PM | "ASAP, ready about 4:05 PM", then 4:15 PM, 4:30 PM, ... 11:00 PM | Yes |
+| Pickup list | At 8:30 AM (before opening) | Starts at 11:00 AM | Yes |
+| Pickup list | At 10:45 PM | "Closed for online orders today," and Place Order says the kitchen is closed | Yes |
+| Pickup list | Picked 4:15 PM, then waited 25 minutes | Went back to ASAP, because 4:15 PM was no longer possible | Yes |
+| Pickup list | Sunday Roast in the cart | No times before 4:00 PM | Yes |
+| Pickup time | Checked again when the order is placed | Times outside kitchen hours or less than 20 minutes away are still rejected | Yes |
 | Place order | Empty cart | "Your cart is empty. Add something from the menu first." | Yes |
 | Help question | blank, or only `???` | "Type a question first." or "Please use words in your question." | Yes |
 | Help question | Text with HTML tags | Shown as plain text, never run as code | Yes |
@@ -241,6 +243,8 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 - A name longer than 40 characters could be pasted in, and the order still went through.
 - Normal ways of typing money, like `1,000` and `$ 50`, were rejected as budgets.
 - A hidden pop-up message was peeking out at the bottom of the page.
+- The menu didn't notice when 4:00 PM arrived on Sunday, so the Sunday Roast stayed "Unavailable" until something else redrew the page. Now the menu refreshes every minute.
+- After the kitchen closed, Place Order said "Please choose a pickup time" even though there were no times to choose. Now it says the kitchen is closed.
 - The "Only show items that fit" checkbox showed even with no budget set, because a layout style overrode "hidden." Now hidden items always stay hidden.
 
 ### Known limitations

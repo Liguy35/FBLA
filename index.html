@@ -71,7 +71,7 @@
                 <li class="step-card">
                     <span class="step-number">4</span>
                     <h3>Place your order</h3>
-                    <p>Enter your name and pickup time, then see your order summary.</p>
+                    <p>Enter your name, pick a pickup time (or keep ASAP), then see your order summary.</p>
                 </li>
             </ol>
 
@@ -183,7 +183,8 @@
 
                     <label class="field">
                         <span>Pickup time (today)</span>
-                        <input type="time" id="pickup-time">
+                        <!-- Only allowed times are listed (filled in by script.js) -->
+                        <select id="pickup-time"></select>
                     </label>
                     <p class="error-message" id="pickup-error" hidden></p>
                     <p class="hint" id="pickup-hint">Kitchen hours: 11:00 AM – 11:00 PM</p>
