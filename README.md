@@ -51,7 +51,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 **Navigation**
 - The top bar is in the order customers use it: Home, Menu, Cart, Reservations, Events & Music, Help
 - Order Summary opens by itself after an order is placed, and the Cart has a **View Order Summary** button; while it's open, Cart stays highlighted in the top bar
-- After testers said the site had a lot of buttons, we took Order Summary out of the top bar and moved the staff-only reset button to the footer
+- To keep the site simple for customers, we took Order Summary out of the top bar and moved the staff-only reset button to the footer
 
 **Menu**
 - All 46 items from Delany's Lunch, Dinner, dessert, and Kids menus, with real prices
