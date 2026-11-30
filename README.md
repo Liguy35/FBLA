@@ -3,11 +3,35 @@
 FBLA Introduction to Programming, 2026-2027
 Topic: Local Business Digital Ordering System
 
-This is an online ordering website for Delany's Public House, an Irish pub and restaurant at 8110 Lakewood Main St in Lakewood Ranch, Florida. Delany's website lets people book a table, but there is no way to order food online. We built a pickup ordering system that lets customers browse the real menu, build an order, stay within a budget, and get a receipt. It also gives staff a simple sales report for the day.
+This is an online ordering website for Delany's Public House, an Irish pub and restaurant at 8110 Lakewood Main St in Lakewood Ranch, Florida. Delany's website lets people book a table, but there is no way to order food online. We built a pickup ordering system that lets customers browse the real menu, build an order, stay within a budget, and get a receipt. Customers can also reserve a table and see Delany's events and live music, and staff get a simple sales report for the day.
 
 The site is written in plain HTML, CSS, and JavaScript. It doesn't use any libraries or need an internet connection, so it works the same at a conference with bad Wi-Fi.
 
 This is a student project. It is not connected to or endorsed by Delany's Public House.
+
+
+## Contents
+
+1. [Screenshots](#screenshots)
+2. [How It Fits the Topic](#how-it-fits-the-topic)
+3. [How to Use the Program](#how-to-use-the-program)
+4. [Features](#features)
+5. [How the Q&A Helper Works](#how-the-qa-helper-works)
+6. [Files](#files)
+7. [Testing](#testing): [input tests](#input-tests), [feature tests](#feature-tests), [bugs we found and fixed](#bugs-we-found-and-fixed), [known limitations](#known-limitations)
+8. [Templates and Libraries](#templates-and-libraries)
+9. [Credits and Sources](#credits-and-sources)
+
+
+## Screenshots
+
+| Home | Menu (with a $60 budget) |
+|---|---|
+| ![Home page with the storefront photo and How to Order steps](images/screenshots/home.jpg) | ![Menu page with the budget strip, section buttons, and item cards](images/screenshots/menu.jpg) |
+| **Cart** | **Order Summary** |
+| ![Cart with two items, the budget bar, totals with tax, and the pickup time list](images/screenshots/cart.jpg) | ![Order Summary with the thank-you message, stats, and receipt](images/screenshots/order-summary.jpg) |
+| **Help (Q&A helper)** | **Reservations** |
+| ![Help page answering "How much for 3 fish and chips?" with price, tax, and budget](images/screenshots/help.jpg) | ![Reservations page with party size, date, and time buttons](images/screenshots/reservations.jpg) |
 
 
 ## How It Fits the Topic
@@ -140,7 +164,7 @@ Answers use live data, like what's sold out right now, the cart total, and how m
 | `styles.css` | Colors, fonts, and layout, including phone-sized screens and printing |
 | `menu-data.js` | The menu: items, prices, sections, options, and stock counts. It only stores data. |
 | `events-data.js` | Delany's events and the live music lineup: names, dates or weekly days, times, descriptions, links, and who is playing when. It only stores data. |
-| `images/` | Photos of Delany's: the storefront (Home), the dining room (Home), and a menu on a table (Menu page) |
+| `images/` | Photos of Delany's: the storefront (Home), the dining room (Home), and a menu on a table (Menu page). `images/screenshots/` has the screenshots used in this README. |
 
 The program logic is split into one file per feature in the `js/` folder. `index.html` loads them in this order, because each file can use what the files before it created:
 
@@ -229,6 +253,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Staff view with one cancelled order | Left the cancelled order out of sales and said "1 cancelled (not counted)" | Yes |
 | Spelling check of every word on the site | No spelling errors | Yes |
 | Animations with normal settings, then with "reduce motion" turned on | Animations play, then all of them are off | Yes |
+| After splitting the code into 13 files in `js/` | Every function accounted for, and every test above passed again | Yes |
 | Refresh with 2 orders (1 cancelled), a dinner cart, an $80 budget, and lowered stock | Everything came back exactly the same, with a "Welcome back" message | Yes |
 | Reset Demo Data, press Keep My Data, then reset for real and refresh | Asked first, then cleared everything, and stayed cleared | Yes |
 | Open the site the next day | Started fresh with full stock | Yes |
@@ -264,6 +289,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 - A name longer than 40 characters could be pasted in, and the order still went through.
 - Normal ways of typing money, like `1,000` and `$ 50`, were rejected as budgets.
 - A hidden pop-up message was peeking out at the bottom of the page.
+- On the Reservations page, a selected time turned invisible while the mouse was over it, because the hover color matched the text color. Selected times now stay green.
 - The menu didn't notice when 4:00 PM arrived on Sunday, so the Sunday Roast stayed "Unavailable" until something else redrew the page. Now the menu refreshes every minute.
 - After the kitchen closed, Place Order said "Please choose a pickup time" even though there were no times to choose. Now it says the kitchen is closed.
 - The "Only show items that fit" checkbox showed even with no budget set, because a layout style overrode "hidden." Now hidden items always stay hidden.
@@ -291,6 +317,7 @@ None. Everything is written in plain HTML, CSS, and JavaScript without templates
 - Live music lineup (`MUSIC_LINEUP` in `events-data.js`): Delany's Public House music page, https://delanyspublichouse.com/music/, checked November 30, 2026
 - Irish word explanations in the Q&A helper: rewritten in our own words from "The Craictionary" glossary on Delany's printed menu
 - Address, phone number, kitchen hours, and website colors: Delany's Public House website, https://delanyspublichouse.com/
+- Screenshots (`images/screenshots/`): taken by us of our own program
 - Storefront photo (`images/delanys-storefront.jpg`): uploaded to Google by Delany's Public House on its Google Business Profile
 - Dining room and menu table photos (`images/delanys-dining-room.jpg`, `images/delanys-menu-table.jpg`): Delany's Public House
 - Sales tax rates: Florida Department of Revenue, Form DR-15DSS, Discretionary Sales Surtax Information for Calendar Year 2026, https://floridarevenue.com/Forms_library/current/dr15dss_26.pdf
