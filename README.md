@@ -40,8 +40,9 @@ The topic asks for a digital ordering system for a local business that lets cust
 5. Open the **Cart** to change quantities or remove items. You can type a budget, and a bar shows how much of it you've used.
 6. Enter a name and a pickup time for today, then press **Place Order**.
 7. The **Order Summary** page shows your receipt. You can filter it by menu section, sort it, and print it. To cancel the order, press **Cancel This Order** and confirm. After two or more orders, pick "All orders today" to see the staff report.
-8. Everything is saved as you go, so refreshing the page doesn't lose your cart or orders. To start over (for example before a demo), press **Reset Demo Data** on the Order Summary page.
-9. If you get stuck, open **Help**. You can read the common questions or type your own question, like "how much is the fish and chips?" or "is the Sunday Roast available?"
+8. Open **Events & Music** to see what's happening at Delany's, like Survey Says Mondays, the Sunday Roast, and Lunch with Santa. Events happening today are marked **Today**.
+9. Everything is saved as you go, so refreshing the page doesn't lose your cart or orders. To start over (for example before a demo), press **Reset Demo Data** on the Order Summary page.
+10. If you get stuck, open **Help**. You can read the common questions or type your own question, like "how much is the fish and chips?" or "is the Sunday Roast available?"
 
 
 ## Features
@@ -72,6 +73,13 @@ The topic asks for a digital ordering system for a local business that lets cust
 - Print button that prints only the receipt
 - Cancel an order (with an "Are you sure?" step). Its items go back in stock, and it no longer counts in the staff report.
 
+**Events & Music**
+- Delany's events from its website: Lunch with Santa, Survey Says Mondays, the Sunday Roast, live music, football and live sports, the Murder Mystery Dinner, and private events
+- Each event shows **Today**, **Tomorrow**, or how many days away it is, worked out from today's date
+- One-time events disappear after their date passes
+- The Sunday Roast card has a **See on menu** button that opens it on the dinner menu
+- The Help box answers event questions like "When is Lunch with Santa?" and "Is there live music?"
+
 **Saving**
 - The cart, budget, menu choice, orders, and stock are saved in the browser's `localStorage` after every change, so a page refresh doesn't lose anything
 - Saved data only lasts for the day it was made; on a new day the site starts fresh, the way a restaurant's daily stock would
@@ -96,6 +104,7 @@ The helper doesn't use AI or the internet. It works in a few steps:
 3. It looks for menu item names in the question. Small typos are allowed, so "shepards pie" still finds Shepherd's Pie.
 4. It passes the question through a list of "answer finders," in order. Each one checks for one kind of question, and the first one that fits answers it:
    - Irish menu words: "What's a rasher?"
+   - One event: "When is Lunch with Santa?", "Is there live music?"
    - Sold-out and low-stock lists: "What's running low?"
    - Budget questions: "What can I afford?", "What can I get for $20?"
    - Price searches: "What's under $15?", "cheapest dessert", "most expensive main"
@@ -111,13 +120,14 @@ Answers use live data, like what's sold out right now, the cart total, and how m
 
 | File | What it does |
 |---|---|
-| `index.html` | The structure of all five pages: Home, Menu, Cart, Order Summary, and Help |
+| `index.html` | The structure of all six pages: Home, Menu, Cart, Order Summary, Help, and Events & Music |
 | `styles.css` | Colors, fonts, and layout, including phone-sized screens and printing |
 | `menu-data.js` | The menu: items, prices, sections, options, and stock counts. It only stores data. |
+| `events-data.js` | Delany's events: names, dates or weekly days, times, descriptions, and links. It only stores data. |
 | `script.js` | All of the program logic, split into numbered sections with comments |
 | `images/` | Photos of Delany's: the storefront (Home), the dining room (Home), and a menu on a table (Menu page) |
 
-`script.js` is organized in this order: settings, helper functions, input validation, item availability, page navigation, menu page, item options window, cart, totals and budget, saving and loading, checkout, order summary report, help page, pop-up messages, and event listeners.
+`script.js` is organized in this order: settings, helper functions, input validation, item availability, page navigation, menu page, item options window, cart, totals and budget, saving and loading, checkout, order summary report, help page, events page, pop-up messages, and event listeners.
 
 The colors come from Delany's printed menus and website: pub green (`#1e4424`), deep teal (`#12403a`), brass gold (`#7a5c28`), dark timber (`#171511`), and cream (`#f5f1e8`). All text colors meet WCAG AA contrast guidelines.
 
@@ -191,6 +201,10 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Open the site the next day | Started fresh with full stock | Yes |
 | Damaged saved data, or saved data with an item that isn't on the menu | Ignored safely and started fresh | Yes |
 | Browser that blocks storage | Site still works, just without saving | Yes |
+| Events page on Monday, November 30 | Survey Says marked Today, Sunday Roast "In 6 days," Lunch with Santa "In 20 days" | Yes |
+| Events page on Sunday, December 20 | Lunch with Santa and the Sunday Roast both marked Today, Survey Says "Tomorrow" | Yes |
+| Events page on December 21 | Lunch with Santa no longer shown | Yes |
+| Q&A: "when is lunch with santa," "is there live music," "can I host a birthday party" | Answered with that event's details | Yes |
 | $20 budget: Shrimp Cocktail ($19, $20.33 with tax) | Labeled "Over budget by $0.33" | Yes |
 | $20 budget, add Jambon ($12.84 with tax) | Menu shows $7.16 left, and Fries change to "Over budget by $3.54" | Yes |
 | "Only show items that fit" with a $20 budget | Shows 27 of 36 lunch items, hiding sold-out and over-budget ones | Yes |
@@ -211,6 +225,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 
 ### Known limitations
 
+- Event details were copied from Delany's home page on November 30, 2026. They don't update on their own, so new events have to be added to `events-data.js` by hand. The live music lineup and Murder Mystery dates aren't listed on the home page, so those cards point to Delany's website.
 - Saved data stays on the one computer and browser where it was made. It isn't shared between devices, since there's no server.
 - Stock numbers are made up for the demo. They aren't Delany's real inventory.
 - Delany's doesn't post when lunch ends and dinner starts, so the customer picks the menu.
@@ -225,6 +240,7 @@ None. Everything is written in plain HTML, CSS, and JavaScript without templates
 ## Credits and Sources
 
 - Menu items, descriptions, and prices: Delany's Public House printed Lunch, Dinner, and Kids menus. We fixed two spelling errors from the printed menu ("Rueben" to "Reuben" and "onionraita" to "onion, raita").
+- Events and music (`events-data.js`): Delany's Public House website, https://delanyspublichouse.com/, checked November 30, 2026, with descriptions in our own words
 - Irish word explanations in the Q&A helper: rewritten in our own words from "The Craictionary" glossary on Delany's printed menu
 - Address, phone number, kitchen hours, and website colors: Delany's Public House website, https://delanyspublichouse.com/
 - Storefront photo (`images/delanys-storefront.jpg`): uploaded to Google by Delany's Public House on its Google Business Profile

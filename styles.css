@@ -1237,6 +1237,78 @@ input.invalid {
 }
 
 
+/* ---------- 11b. Events & Music page ---------- */
+.page-intro {
+    margin: -0.5rem 0 1.25rem;
+    color: var(--text-muted);
+}
+
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+.event-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(23, 21, 17, 0.12);
+}
+
+/* Today's events get a gold edge so they stand out */
+.event-card.is-today {
+    border: 2px solid var(--gold-light);
+}
+
+.event-name {
+    font-size: 1.15rem;
+    color: var(--deep-teal);
+    margin: 0;
+}
+
+.event-when {
+    margin: 0.35rem 0 0;
+    font-weight: 600;
+    color: var(--brass-gold);
+}
+
+.event-price {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-heading);
+    font-weight: bold;
+}
+
+.event-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.event-link {
+    font-size: 0.85rem;
+    color: var(--pub-green);
+    word-break: break-all;
+}
+
+.badge-today {
+    background: var(--pub-green);
+    color: var(--cream);
+}
+
+
 /* ---------- 12. Footer ---------- */
 .site-footer {
     background: var(--timber);
@@ -1416,6 +1488,12 @@ html {
 
     .breakdown-row {
         grid-template-columns: 7rem 1fr 5rem;
+    }
+
+    /* Six navigation buttons: smaller so they fit in two rows */
+    .nav-link {
+        padding: 0.4rem 0.55rem;
+        font-size: 0.9rem;
     }
 }
 

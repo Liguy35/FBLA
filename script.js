@@ -1,8 +1,8 @@
 /* ==========================================================================
    script.js – Delany's Digital Ordering System
    --------------------------------------------------------------------------
-   All of the program's logic lives here. The menu itself is stored in
-   menu-data.js, which loads first.
+   All of the program's logic lives here. The menu is stored in
+   menu-data.js and the events in events-data.js, which load first.
 
    Sections of this file:
       1. Settings & program state
@@ -18,6 +18,7 @@
      10. Checkout (name, pickup time, place order)
      11. Order summary report (filter, sort, analyze, print)
      12. Help page (common questions + Q&A helper)
+     12b. Events & Music page
      13. Pop-up messages
      14. Event listeners (connect buttons to functions)
      15. Start the program
@@ -380,6 +381,9 @@ function showPage(pageName) {
     }
     if (pageName === "help") {
         renderFaq();   // refresh live answers
+    }
+    if (pageName === "events") {
+        renderEvents();   // "Today" depends on the date
     }
     window.scrollTo({ top: 0, behavior: "instant" });   // new pages start at the top right away
 }
@@ -1522,6 +1526,7 @@ function cancelOrder(orderNumber) {
         checks for one kind of question and returns an answer, or null if
         the question isn't its kind:
           - Irish menu words ("what's a rasher?")
+          - one event ("when is Lunch with Santa?")
           - sold-out and low-stock lists
           - price searches ("what's under $15?", "cheapest dessert")
           - menu section lists ("what desserts do you have?")
@@ -1718,6 +1723,21 @@ const HELP_TOPICS = [
         keywords: ["refresh", "reload", "saved", "save", "lose", "lost", "close"],
         answer: () => "No. Your cart, budget, and orders are saved on this computer as you go, so they come back after a refresh. " +
             "Saved data lasts for today; the site starts fresh each new day."
+    },
+    {
+        id: "events", faq: "What events are coming up?",
+        keywords: ["event", "music", "live", "band", "happening", "santa", "survey", "trivia",
+                   "football", "sport", "game", "mystery", "party", "tonight"],
+        answer: () => {
+            const dated = getUpcomingEvents().filter(entry => entry.status.status !== "ongoing");
+            const today = dated.filter(entry => entry.status.status === "today").map(entry => entry.event.name);
+            const next = dated.filter(entry => entry.status.status === "upcoming").slice(0, 3)
+                .map(entry => `${entry.event.name} (${describeEventTime(entry.event)})`);
+            let text = today.length > 0 ? `Today: ${today.join(" and ")}. ` : "";
+            text += next.length > 0 ? `Coming up: ${next.join("; ")}. ` : "";
+            return text + "Delany's also has live music, football and other sports, a murder mystery dinner, and private events. The Events & Music page has the details.";
+        },
+        actions: () => [{ label: "See Events & Music", page: "events" }]
     },
     {
         id: "limit", faq: null,
@@ -2186,6 +2206,37 @@ function tryGlossary(words, question) {
     return null;
 }
 
+// "When is Lunch with Santa?", "is there live music?" -> one event's details
+function tryEvent(words) {
+    let bestEvent = null;
+    let bestScore = 0;
+    for (const event of EVENTS) {
+        const keywords = (event.keywords || []).map(normalizeWord);
+        const score = keywords.filter(keyword => words.includes(keyword)).length;
+        if (score > bestScore) {
+            bestScore = score;
+            bestEvent = event;
+        }
+    }
+    if (!bestEvent) {
+        return null;
+    }
+
+    const status = getEventStatus(bestEvent);
+    if (status.status === "past") {
+        return { text: `${bestEvent.name} has already happened. The Events & Music page shows what's coming up next.`,
+                 actions: [{ label: "See Events & Music", page: "events" }] };
+    }
+    const when = describeEventTime(bestEvent);
+    const today = status.status === "today" ? " That's today!" : "";
+    const price = bestEvent.price ? ` ${bestEvent.price}.` : "";
+    return {
+        text: `${bestEvent.name}${when ? ": " + when : ""}.${today}${price} ${bestEvent.description} ` +
+              `More details: ${bestEvent.link.replace("https://", "")}`,
+        actions: [{ label: "See Events & Music", page: "events" }]
+    };
+}
+
 // "What's sold out?" / "What's running low?" -> live stock lists
 function tryStockList(question, foundItems) {
     if (foundItems.length > 0) {
@@ -2365,6 +2416,7 @@ function answerQuestion(question) {
     // Try each kind of answer, in order. The first one that fits wins.
     const answer =
         tryGlossary(words, question) ||
+        tryEvent(words) ||
         tryStockList(question, foundItems.items) ||
         tryAffordable(question) ||
         tryPriceSearch(words, question) ||
@@ -2472,6 +2524,113 @@ function renderFaq() {
         }
     }
     document.getElementById("faq-list").innerHTML = html;
+}
+
+
+/* ---------- 12b. Events & Music page ---------- */
+
+// Turns "2026-12-20" into a Date at midnight, local time
+function parseLocalDate(text) {
+    const [year, month, day] = text.split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+// Midnight today, so dates can be compared by day
+function getToday(now = new Date()) {
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+// Works out where an event stands compared to today.
+// Returns { status, daysAway } where status is "today", "upcoming", "past", or "ongoing"
+function getEventStatus(event, now = new Date()) {
+    const today = getToday(now);
+    const msPerDay = 24 * 60 * 60 * 1000;
+
+    if (event.type === "special") {
+        const daysAway = Math.round((parseLocalDate(event.date) - today) / msPerDay);
+        if (daysAway < 0) {
+            return { status: "past", daysAway: daysAway };
+        }
+        return { status: daysAway === 0 ? "today" : "upcoming", daysAway: daysAway };
+    }
+
+    if (event.type === "weekly") {
+        // Days until the next time it's on (0 = today)
+        const daysAway = (DAY_NAMES.indexOf(event.day) - today.getDay() + 7) % 7;
+        return { status: daysAway === 0 ? "today" : "upcoming", daysAway: daysAway };
+    }
+
+    return { status: "ongoing", daysAway: Infinity };
+}
+
+// Describes when an event happens, e.g. "Sunday, December 20 · 12:00 PM – 2:00 PM"
+function describeEventTime(event) {
+    let when = "";
+    if (event.type === "special") {
+        when = parseLocalDate(event.date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    } else if (event.type === "weekly") {
+        when = "Every " + event.day;
+    }
+    if (event.time) {
+        const end = event.endTime
+            ? (event.endTime.startsWith("until") ? " " + event.endTime : " – " + event.endTime)
+            : "";
+        when += " · " + event.time + end;
+    }
+    return when;
+}
+
+// The label in the corner of an event card
+function buildEventBadge(status) {
+    if (status.status === "today") {
+        return `<span class="badge badge-today">Today</span>`;
+    }
+    if (status.status === "upcoming") {
+        const text = status.daysAway === 1 ? "Tomorrow" : `In ${status.daysAway} days`;
+        return `<span class="badge">${text}</span>`;
+    }
+    return `<span class="badge">Ongoing</span>`;
+}
+
+// The events to show, in order: today's first, then by how soon they are,
+// then ongoing ones. Past one-time events are left out.
+function getUpcomingEvents(now = new Date()) {
+    return EVENTS
+        .map(event => ({ event: event, status: getEventStatus(event, now) }))
+        .filter(entry => entry.status.status !== "past")
+        .sort((a, b) => a.status.daysAway - b.status.daysAway);
+}
+
+// Draws the Events & Music page
+function renderEvents() {
+    let html = "";
+    for (const entry of getUpcomingEvents()) {
+        const event = entry.event;
+        const when = describeEventTime(event);
+        const price = event.price ? `<p class="event-price">${escapeHtml(event.price)}</p>` : "";
+
+        // The Sunday Roast can be ordered here, so it gets a menu button
+        const menuButton = event.menuSection
+            ? `<button type="button" class="btn btn-primary btn-small" data-help-section="${event.menuSection}"
+                       data-help-meal="dinner">See on menu</button>`
+            : "";
+
+        html += `
+            <article class="event-card ${entry.status.status === "today" ? "is-today" : ""}">
+                <div class="item-top">
+                    <h2 class="event-name">${escapeHtml(event.name)}</h2>
+                    ${buildEventBadge(entry.status)}
+                </div>
+                ${when ? `<p class="event-when">${escapeHtml(when)}</p>` : ""}
+                ${price}
+                <p class="item-desc">${escapeHtml(event.description)}</p>
+                <div class="event-bottom">
+                    <a class="event-link" href="${event.link}" target="_blank" rel="noopener">${escapeHtml(event.link.replace("https://", ""))}</a>
+                    ${menuButton}
+                </div>
+            </article>`;
+    }
+    document.getElementById("events-list").innerHTML = html;
 }
 
 
@@ -2672,6 +2831,7 @@ renderCart();
 populateReportControls();
 renderReport();
 renderFaq();
+renderEvents();
 document.getElementById("help-examples").innerHTML = buildExampleChips();
 updatePickupHint();
 

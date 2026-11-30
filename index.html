@@ -24,7 +24,7 @@
                 </button>
                 <button class="nav-link" data-page="summary">Order Summary</button>
                 <button class="nav-link" data-page="help">Help</button>
-                <button class="nav-link" data-page="events & Music">Events & Music</button>
+                <button class="nav-link" data-page="events">Events &amp; Music</button>
             </nav>
         </div>
     </header>
@@ -259,13 +259,16 @@
             <div id="faq-list"></div>
         </section>
 
-        <!-- ================= PAGE 6: EVENTS & MUSIC ================= --> 
-        <section class="page" id="events & Music">
+        <!-- ================= PAGE 6: EVENTS & MUSIC ================= -->
+        <section class="page" id="page-events">
             <div class="page-heading">
-                <h1>Events & Music</h1>
+                <h1>Events &amp; Music</h1>
             </div>
-            <div class="pannel"
-        </section.>
+            <p class="page-intro">What's happening at Delany's. Events marked <strong>Today</strong> are on right now or later today.</p>
+            <!-- Event cards (filled in by script.js from events-data.js) -->
+            <div class="events-grid" id="events-list"></div>
+            <p class="advisory">Event details are from delanyspublichouse.com. Please check their website or call (941) 222-1100 for the latest times and prices.</p>
+        </section>
 
     </main>
 
@@ -297,8 +300,9 @@
         <p class="disclaimer">FBLA Introduction to Programming student project. Not affiliated with or endorsed by Delany's Public House.</p>
     </footer>
 
-    <!-- Menu data must load before script.js, which uses it -->
+    <!-- Data files must load before script.js, which uses them -->
     <script src="menu-data.js"></script>
+    <script src="events-data.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
