@@ -123,3 +123,4 @@ const MUSIC_LINEUP = [
     { date: "2026-12-31", artist: "Fresh Air Brakes",  time: "7:00 PM", endTime: "10:00 PM" },
     { date: "2027-01-09", artist: "Clovers Revenge",   time: "8:00 PM", endTime: "11:00 PM" }
 ];
+
