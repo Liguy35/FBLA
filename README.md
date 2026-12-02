@@ -113,6 +113,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 - The Help box answers event questions like "When is Lunch with Santa?" and "Is there live music?"
 
 **Reservations**
+- A "Where You Could Sit" photo strip shows the dining room, booths, bar seating, and covered patio, so customers can see the spaces before booking (added after our adviser asked for more photos)
 - Book a table for 1 to 8 people, up to 30 days ahead, at times every 30 minutes from 11:00 AM to 10:00 PM
 - Each reservation holds the smallest free table that fits the party for 90 minutes, so times fill up as people book, and taken times are crossed out
 - Checks: party size, date not in the past or more than 30 days ahead, same-day times at least 30 minutes away, a time picked, name, optional phone number (10 digits), and special requests up to 200 characters
@@ -165,7 +166,7 @@ Answers use live data, like what's sold out right now, the cart total, and how m
 | `styles.css` | Colors, fonts, and layout, including phone-sized screens and printing |
 | `menu-data.js` | The menu: items, prices, sections, options, and stock counts. It only stores data. |
 | `events-data.js` | Delany's events and the live music lineup: names, dates or weekly days, times, descriptions, links, and who is playing when. It only stores data. |
-| `images/` | Photos of Delany's: the storefront (Home), the dining room (Home), and a menu on a table (Menu page). `images/screenshots/` has the screenshots used in this README. |
+| `images/` | Photos of Delany's: the storefront and dining room (Home), a menu on a table (Menu page), and the dining room, booths, bar seating, and covered patio (Reservations page). `images/screenshots/` has the screenshots used in this README. |
 
 The program logic is split into one file per feature in the `js/` folder. `index.html` loads them in this order, because each file can use what the files before it created:
 
@@ -255,6 +256,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Spelling check of every word on the site | No spelling errors | Yes |
 | Animations with normal settings, then with "reduce motion" turned on | Animations play, then all of them are off | Yes |
 | After splitting the code into 13 files in `js/` | Every function accounted for, and every test above passed again | Yes |
+| Reservations photo strip at laptop and phone widths | All 4 photos load; 4 in a row on a laptop, 2 per row on a phone | Yes |
 | Cart icon at laptop, tablet, and phone widths | Stays in the top right corner, shows the item count, and opens the Cart | Yes |
 | Refresh with 2 orders (1 cancelled), a dinner cart, an $80 budget, and lowered stock | Everything came back exactly the same, with a "Welcome back" message | Yes |
 | Reset Demo Data, press Keep My Data, then reset for real and refresh | Asked first, then cleared everything, and stayed cleared | Yes |
@@ -322,5 +324,6 @@ None. Everything is written in plain HTML, CSS, and JavaScript without templates
 - Screenshots (`images/screenshots/`): taken by us of our own program
 - Storefront photo (`images/delanys-storefront.jpg`): uploaded to Google by Delany's Public House on its Google Business Profile
 - Dining room and menu table photos (`images/delanys-dining-room.jpg`, `images/delanys-menu-table.jpg`): Delany's Public House
+- Seating photos on the Reservations page (`images/delanys-dining-room-2.jpg`, `images/delanys-booths.jpg`, `images/delanys-bar-seating.jpg`, `images/delanys-patio.jpg`): Delany's Public House
 - Sales tax rates: Florida Department of Revenue, Form DR-15DSS, Discretionary Sales Surtax Information for Calendar Year 2026, https://floridarevenue.com/Forms_library/current/dr15dss_26.pdf
 - Development help: Claude, an AI assistant made by Anthropic, helped write and test parts of the code and this README. We reviewed, tested, and can explain all of it.
