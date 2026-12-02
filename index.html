@@ -19,13 +19,21 @@
             <nav class="main-nav" aria-label="Main">
                 <button class="nav-link active" data-page="home">Home</button>
                 <button class="nav-link" data-page="menu">Menu</button>
-                <button class="nav-link" data-page="cart">
-                    Cart <span class="cart-count" id="cart-count">0</span>
-                </button>
                 <button class="nav-link" data-page="events">Events &amp; Music</button>
                 <button class="nav-link" data-page="help">Help</button>
                 <button class="nav-link nav-reserve" data-page="reserve">Reservations</button>
             </nav>
+
+            <!-- Cart icon in the top right corner, with the number of items -->
+            <button class="nav-link cart-button" data-page="cart" title="Cart">
+                <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 3.5h2.6l2.3 10.4a1.2 1.2 0 0 0 1.2.9h9a1.2 1.2 0 0 0 1.2-.9l1.8-7.4H6.1" />
+                    <circle cx="9.6" cy="19.2" r="1.6" />
+                    <circle cx="17.2" cy="19.2" r="1.6" />
+                </svg>
+                <span class="visually-hidden">Cart, items:</span>
+                <span class="cart-count" id="cart-count">0</span>
+            </button>
         </div>
     </header>
 

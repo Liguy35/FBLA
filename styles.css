@@ -97,15 +97,29 @@ summary:focus-visible {
     z-index: 10;
 }
 
+/* Header layout: name on the left, page buttons in the middle, cart icon on the right */
 .header-inner {
     max-width: 1100px;
     margin: 0 auto;
     padding: 0.75rem 1.25rem;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "brand nav cart";
     align-items: center;
-    justify-content: space-between;
     gap: 0.75rem;
+}
+
+.brand {
+    grid-area: brand;
+}
+
+.main-nav {
+    grid-area: nav;
+    justify-content: flex-end;
+}
+
+.cart-button {
+    grid-area: cart;
 }
 
 .brand {
@@ -180,17 +194,53 @@ summary:focus-visible {
     box-shadow: 0 0 0 2px var(--gold-light);
 }
 
+/* Cart icon button, with the item count in a gold circle on its corner */
+.cart-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.cart-icon {
+    width: 1.7rem;
+    height: 1.7rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .cart-count {
-    display: inline-block;
-    min-width: 1.5em;
-    padding: 0 0.4em;
-    margin-left: 0.2em;
+    position: absolute;
+    top: -0.15rem;
+    right: -0.2rem;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.3rem;
     border-radius: 999px;
+    border: 2px solid var(--timber);
     background: var(--gold-light);
     color: var(--timber);
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     font-weight: bold;
+    line-height: 1.05rem;
     text-align: center;
+}
+
+/* Text that screen readers say out loud but that isn't shown on screen */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }
 
 
@@ -1657,6 +1707,22 @@ html {
 
 
 /* ---------- 14. Small screens (tablets & phones) ---------- */
+
+/* Tablets and phones: name and cart icon on the first row, page buttons underneath */
+@media (max-width: 900px) {
+    .header-inner {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "brand cart"
+            "nav nav";
+        row-gap: 0.4rem;
+    }
+
+    .main-nav {
+        justify-content: flex-start;
+    }
+}
+
 @media (max-width: 760px) {
     .cart-layout {
         grid-template-columns: 1fr;
@@ -1693,7 +1759,7 @@ html {
         grid-template-columns: 7rem 1fr 5rem;
     }
 
-    /* Six navigation buttons: smaller so they fit in two rows */
+    /* Navigation buttons: smaller so they fit */
     .nav-link {
         padding: 0.4rem 0.55rem;
         font-size: 0.9rem;

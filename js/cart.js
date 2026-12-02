@@ -333,6 +333,9 @@ function updateCartCount() {
     const changed = badge.textContent !== String(count);
     badge.textContent = count;
 
+    // Hover text on the cart icon, e.g. "Cart: 3 items"
+    badge.closest(".cart-button").title = `Cart: ${count} item${count === 1 ? "" : "s"}`;
+
     // Make the number "pop" when it changes. Removing the class and reading
     // offsetWidth makes the browser restart the animation each time.
     if (changed) {

@@ -73,9 +73,10 @@ The topic asks for a digital ordering system for a local business that lets cust
 ## Features
 
 **Navigation**
-- The top bar is in the order customers use it: Home, Menu, Cart, Reservations, Events & Music, Help
-- Order Summary opens by itself after an order is placed, and the Cart has a **View Order Summary** button; while it's open, Cart stays highlighted in the top bar
-- To keep the site simple for customers, we took Order Summary out of the top bar and moved the staff-only reset button to the footer
+- The top bar has Home, Menu, Events & Music, Help, and a gold Reservations button
+- The cart is an icon in the top right corner with the number of items in a gold circle, like most store websites. The number "pops" when it changes, and on phones the icon stays next to the restaurant name.
+- Order Summary opens by itself after an order is placed, and the Cart has a **View Order Summary** button; while it's open, the cart icon stays highlighted
+- To keep the site simple for customers, we took Order Summary out of the top bar and moved the staff-only reset button to the footer. After our adviser pointed out that most sites put the cart in the top right corner, we changed Cart from a word in the bar to a cart icon there.
 
 **Menu**
 - All 46 items from Delany's Lunch, Dinner, dessert, and Kids menus, with real prices
@@ -254,6 +255,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Spelling check of every word on the site | No spelling errors | Yes |
 | Animations with normal settings, then with "reduce motion" turned on | Animations play, then all of them are off | Yes |
 | After splitting the code into 13 files in `js/` | Every function accounted for, and every test above passed again | Yes |
+| Cart icon at laptop, tablet, and phone widths | Stays in the top right corner, shows the item count, and opens the Cart | Yes |
 | Refresh with 2 orders (1 cancelled), a dinner cart, an $80 budget, and lowered stock | Everything came back exactly the same, with a "Welcome back" message | Yes |
 | Reset Demo Data, press Keep My Data, then reset for real and refresh | Asked first, then cleared everything, and stayed cleared | Yes |
 | Open the site the next day | Started fresh with full stock | Yes |
