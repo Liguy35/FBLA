@@ -57,7 +57,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 
 ## How to Use the Program
 
-1. Download or clone this repository and open `index.html` in a web browser (Chrome, Edge, Safari, or Firefox). Nothing needs to be installed.
+1. Unzip the project folder (on Windows, right-click the ZIP and choose **Extract All**; on a Mac, double-click it), then double-click `index.html` to open it in a web browser (Chrome, Edge, Safari, or Firefox). Nothing needs to be installed, and no internet is needed. Keep the `js` and `images` folders next to `index.html`. `HOW-TO-OPEN.txt` has the same steps.
 2. On the Home page, press **Start Your Order**.
 3. On the Menu page, choose **Lunch** or **Dinner** at the top. Use the section buttons to jump to appetizers, desserts, the kids menu, and so on. If you type a budget, items you can't afford are labeled "Over budget," and you can check **Only show items that fit** to hide them.
 4. Press **Add to Cart** on an item. A window opens where you pick any required options (like the protein for the Spice Bag), add-ons, and how many you want. The price updates as you choose.
@@ -162,6 +162,7 @@ Answers use live data, like what's sold out right now, the cart total, and how m
 
 | File | What it does |
 |---|---|
+| `HOW-TO-OPEN.txt` | Short steps for opening the program, for anyone who downloads the ZIP |
 | `index.html` | The structure of all seven pages: Home, Menu, Cart, Order Summary, Reservations, Events & Music, and Help |
 | `styles.css` | Colors, fonts, and layout, including phone-sized screens and printing |
 | `menu-data.js` | The menu: items, prices, sections, options, and stock counts. It only stores data. |

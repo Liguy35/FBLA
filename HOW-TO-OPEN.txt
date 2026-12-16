@@ -1,0 +1,27 @@
+DELANY'S ONLINE ORDERING SYSTEM - HOW TO OPEN
+FBLA Introduction to Programming, 2026-2027
+Topic: Local Business Digital Ordering System
+
+No installs and no internet needed.
+
+1. Unzip (extract) the downloaded ZIP file.
+   - Windows: right-click the ZIP and choose "Extract All".
+   - Mac: double-click the ZIP.
+2. Open the extracted folder "Delanys-Ordering-System".
+3. Double-click "index.html". The program opens in your web browser
+   (Chrome, Edge, Safari, or Firefox).
+
+Keep all the files together in the folder. The program needs the "js" and
+"images" folders next to index.html.
+
+Where to find things:
+- How to use the program, features, testing, and credits: README.md
+- Source code: index.html, styles.css, menu-data.js, events-data.js, and the "js" folder
+- Templates and libraries used: none (plain HTML, CSS, and JavaScript)
+
+Tips for trying it out:
+- Start on the Home page and press "Start Your Order".
+- Type a budget on the Menu page to see which items fit.
+- Ask the Help page a question, like "How much for 3 fish and chips?"
+- To start over with fresh sample data, press "Staff: Reset Demo Data"
+  at the bottom of any page.
