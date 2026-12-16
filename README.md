@@ -233,6 +233,7 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 | Test | Result | Passed |
 |---|---|---|
 | Sunday Roast on Saturday, Sunday at 3 PM, and Sunday at 5 PM | Unavailable, unavailable, then available | Yes |
+| Sunday Roast price after Delany's website changed it to $38 | $38.00 on the menu, $38 on the Events card, and $38.00 in the Help answer | Yes |
 | Ordering Lahinch Platters until they run out | Label went from "Only 4 left" to "Only 1 left" to "Sold out" | Yes |
 | Spice Bag with Bangers x3, Caesar with chicken, Lahinch x4, kids meal | $206.00 + $14.42 tax = $220.42 | Yes |
 | Three soft serves at $3.50 | $10.50 + $0.74 tax = $11.24 | Yes |
@@ -301,8 +302,8 @@ We tested every page in Google Chrome at laptop size and phone size, with no err
 ### Known limitations
 
 - Reservations are a demo: they're saved only in this browser and aren't sent to Delany's. The table layout (13 tables) and booking rules (90-minute tables, 11:00 AM to 10:00 PM, up to 8 people, 30 days ahead) are our own sample settings, since Delany's doesn't publish them.
-- Event details were copied from Delany's home page on November 30, 2026. They don't update on their own, so new events have to be added to `events-data.js` by hand. The Murder Mystery dates aren't listed on the home page, so that card points to Delany's website.
-- The Live Music Lineup was copied from Delany's music page on November 30, 2026 and covers shows through January 9, 2027. Delany's says its lineup can change, so new or changed shows have to be updated in `MUSIC_LINEUP` in `events-data.js` by hand.
+- Event details were copied from Delany's home page on November 30, 2026, and re-checked on December 16, 2026. They don't update on their own, so new events have to be added to `events-data.js` by hand. The Murder Mystery dates aren't listed on the home page, so that card points to Delany's website.
+- The Live Music Lineup was copied from Delany's music page on November 30, 2026 (re-checked December 16, 2026) and covers shows through January 9, 2027. After that date, the lineup shows a message pointing to Delany's website. Delany's says its lineup can change, so new or changed shows have to be updated in `MUSIC_LINEUP` in `events-data.js` by hand.
 - Saved data stays on the one computer and browser where it was made. It isn't shared between devices, since there's no server.
 - Stock numbers are made up for the demo. They aren't Delany's real inventory.
 - Delany's doesn't post when lunch ends and dinner starts, so the customer picks the menu.
@@ -316,9 +317,9 @@ None. Everything is written in plain HTML, CSS, and JavaScript without templates
 
 ## Credits and Sources
 
-- Menu items, descriptions, and prices: Delany's Public House printed Lunch, Dinner, and Kids menus. We fixed two spelling errors from the printed menu ("Rueben" to "Reuben" and "onionraita" to "onion, raita").
-- Events and music (`events-data.js`): Delany's Public House website, https://delanyspublichouse.com/, checked November 30, 2026, with descriptions in our own words
-- Live music lineup (`MUSIC_LINEUP` in `events-data.js`): Delany's Public House music page, https://delanyspublichouse.com/music/, checked November 30, 2026
+- Menu items, descriptions, and prices: Delany's Public House printed Lunch, Dinner, and Kids menus. The Sunday Roast is $38, the price on Delany's website as of December 16, 2026 (the printed menu showed $35). We fixed two spelling errors from the printed menu ("Rueben" to "Reuben" and "onionraita" to "onion, raita").
+- Events and music (`events-data.js`): Delany's Public House website, https://delanyspublichouse.com/, checked November 30, 2026 and re-checked December 16, 2026, with descriptions in our own words
+- Live music lineup (`MUSIC_LINEUP` in `events-data.js`): Delany's Public House music page, https://delanyspublichouse.com/music/, checked November 30, 2026 and re-checked December 16, 2026
 - Irish word explanations in the Q&A helper: rewritten in our own words from "The Craictionary" glossary on Delany's printed menu
 - Address, phone number, kitchen hours, and website colors: Delany's Public House website, https://delanyspublichouse.com/
 - Screenshots (`images/screenshots/`): taken by us of our own program

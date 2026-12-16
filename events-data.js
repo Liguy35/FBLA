@@ -2,7 +2,7 @@
    events-data.js – Delany's Public House events and music
    --------------------------------------------------------------------------
    Source: Delany's Public House website, https://delanyspublichouse.com/
-   (checked November 30, 2026). Descriptions are in our own words.
+   (checked November 30, 2026; re-checked December 16, 2026). Descriptions are in our own words.
 
    This file only STORES data. js/events.js draws the Events & Music page.
 
@@ -56,7 +56,7 @@ const EVENTS = [
         day: "Sunday",
         time: "4:00 PM",
         endTime: "until sold out",
-        price: "$35",
+        price: "$38",
         description: "Top sirloin with sides and Yorkshire pudding. You can order it here on Sundays after 4:00 PM.",
         link: "https://delanyspublichouse.com/sunday-roast/",
         menuSection: "sunday-roast"
@@ -99,7 +99,7 @@ const EVENTS = [
 /* ==========================================================================
    Live music lineup – who is playing at Delany's and when
    --------------------------------------------------------------------------
-   Source: https://delanyspublichouse.com/music/ (checked November 30, 2026;
+   Source: https://delanyspublichouse.com/music/ (checked November 30, 2026, re-checked December 16, 2026;
    the page's lineup covers November 2026 through January 2027).
    Shows are listed in date order. js/events.js leaves out shows whose date has
    passed, so old entries can stay here until you want to clean them up.

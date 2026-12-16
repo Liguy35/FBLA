@@ -465,7 +465,7 @@ const MENU_ITEMS = [
         name: "The Sunday Roast",
         description: "Top sirloin, oven roasted potatoes & carrots, buttered green beans, Yorkshire pudding, Guinness gravy",
         section: "sunday-roast",
-        price: { dinner: 35 },
+        price: { dinner: 38 },   // $38 on Delany's website (Dec 16, 2026); the printed menu showed $35
         stock: 10,
         schedule: { day: "Sunday", startHour: 16 }   // 16 = 4:00 PM
     },
