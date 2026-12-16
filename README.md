@@ -133,7 +133,7 @@ The topic asks for a digital ordering system for a local business that lets cust
 - All animations turn off for people who set "reduce motion" on their computer
 
 **Help**
-- 15 common questions. Some answers use live data, like which items are sold out right now.
+- 19 common questions. Some answers use live data, like which items are sold out right now.
 - A question box that answers questions typed in your own words, with buttons to act on the answer (explained below)
 
 
